@@ -51,6 +51,14 @@
       "about": "Its owner's report in [issue #6](https://github.com/huuunleashed/BooxUltimatum/issues/6), which brought the Simplified Chinese translation."
     },
     {
+      "id": "tabminic",
+      "name": "Tab Mini C",
+      "detail": "Firmware 4.2 · Android 11",
+      "source": "Its owner",
+      "links": [["#7", "https://github.com/huuunleashed/BooxUltimatum/issues/7"]],
+      "about": "Its owner's report in [issue #7](https://github.com/huuunleashed/BooxUltimatum/issues/7), with the app's own logcat, on 0.12.0 and Nib 0.6.1. The sleep screen, Nib's preview and Instant ink all worked without Shizuku, and Boox's App Freeze froze both apps right after they were installed."
+    },
+    {
       "id": "other",
       "name": "Not a Boox tablet",
       "detail": "Android 11 or later",
@@ -66,7 +74,16 @@
         {
           "name": "Installs and opens",
           "tier": "T0",
-          "cells": {"na6c": "v", "na4c": "r", "go103": "r", "lumi": "r", "na2p": "r", "nx3p": "r", "other": "v"}
+          "cells": {
+            "na6c": "v",
+            "na4c": "r",
+            "go103": "r",
+            "lumi": "r",
+            "na2p": "r",
+            "nx3p": "r",
+            "tabminic": ["r", "Boox's App Freeze froze both apps right after they were installed, and they started once its switch was turned off for each (issue #7)."],
+            "other": "v"
+          }
         },
         {
           "name": "Updates itself from GitHub",
@@ -126,6 +143,7 @@
           "cells": {
             "na6c": "v",
             "na4c": ["", "Its owner was asked to try it in issue #5, as the way round the missing sticker album. No answer yet."],
+            "tabminic": ["r", "Applied from the Sleep page and seen on the panel through a real sleep (issue #7)."],
             "other": "n"
           }
         },
@@ -169,6 +187,7 @@
             "lumi": ["r", "No effect on 0.4.1. Its owner reported it working once 0.5 found the pen by how it behaves and checked usage access (issues #1 and #2)."],
             "na2p": ["r", "No effect on 0.4.1. Its owner reported it working once 0.5 found the pen by how it behaves and checked usage access (issues #1 and #2)."],
             "nx3p": ["r", "Its owner uses it for handwriting, through the direct display route (issue #6)."],
+            "tabminic": ["r", "In Sketchbook, through the direct display route and without Shizuku. The display refuses one optional pen call, which the app logs once and carries on (issue #7)."],
             "other": "n"
           }
         }
@@ -182,13 +201,18 @@
           "tier": "T0",
           "cells": {
             "na6c": "v",
+            "tabminic": ["p", "Drew with a real pen; saving and exporting a drawing are not tried yet (issue #7)."],
             "other": ["v", "Without the display's preview: Nib draws every stroke itself."]
           }
         },
         {
           "name": "Nib's instant preview",
           "tier": "T0",
-          "cells": {"na6c": "v", "other": "n"}
+          "cells": {
+            "na6c": "v",
+            "tabminic": ["r", "With a real pen on Nib 0.6.1: the preview followed the pen, and the stroke landed after the pause (issue #7)."],
+            "other": "n"
+          }
         }
       ]
     },

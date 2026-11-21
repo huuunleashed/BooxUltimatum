@@ -3,6 +3,7 @@ package app.booxultimatum.core
 import android.content.Context
 import android.os.Build
 import app.booxultimatum.R
+import app.booxultimatum.kit.core.Firmware
 import java.io.File
 import java.util.Locale
 
@@ -18,15 +19,17 @@ data class DeviceProfile(
 )
 
 object DeviceReader {
-    private val FW_VERSION = Regex("""_(\d+\.\d+)-""")
-
+    /**
+     * What the tablet is, with the firmware line from whichever build string carries it: the build display id, then
+     * Boox's vendor fingerprint, then the build fingerprint.
+     */
     fun identity(props: Map<String, String> = Shell.getprops()): DeviceIdentity {
         val display = props["ro.build.display.id"]
         return DeviceIdentity(
-            manufacturer = Build.MANUFACTURER,
-            model = Build.MODEL,
-            firmwareVersion = display?.let { FW_VERSION.find(it)?.groupValues?.get(1) },
-            androidRelease = Build.VERSION.RELEASE,
+            manufacturer = Build.MANUFACTURER.orEmpty(),
+            model = Build.MODEL.orEmpty(),
+            firmwareVersion = Firmware.from(display, props["ro.vendor.build.onyxfp"], props["ro.build.fingerprint"]),
+            androidRelease = Build.VERSION.RELEASE.orEmpty(),
         )
     }
 
@@ -35,10 +38,16 @@ object DeviceReader {
         fun s(id: Int) = context.getString(id)
         fun p(key: String) = props[key]?.takeIf { it.isNotBlank() }
         fun MutableList<SpecLine>.put(label: Int, value: String?) { if (!value.isNullOrBlank()) add(SpecLine(s(label), value)) }
+        val firmware = Firmware.from(p("ro.build.display.id"), p("ro.vendor.build.onyxfp"), p("ro.build.fingerprint"))
+        val build = p("ro.build.display.id")
 
         val identity = mutableListOf<SpecLine>().apply {
             put(R.string.spec_model, "${Build.MANUFACTURER} ${Build.MODEL}")
-            put(R.string.spec_firmware, p("ro.build.display.id"))
+            put(R.string.spec_firmware, when {
+                firmware == null -> build
+                build == null -> firmware
+                else -> "$firmware · $build"
+            })
             put(R.string.spec_android, context.getString(R.string.value_android, Build.VERSION.RELEASE, Build.VERSION.SDK_INT))
             put(R.string.spec_security_patch, Build.VERSION.SECURITY_PATCH)
         }

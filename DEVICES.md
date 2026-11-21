@@ -16,62 +16,67 @@ The same table is on the website, at [huuunleashed.github.io/BooxUltimatum/#tabl
 - – **Not offered:** BooxUltimatum hides it on that tablet.
 - (blank) **No report yet:** nobody has reported on it, which says nothing about whether it works.
 
-| Feature | Access | Note Air6 C<br><sub>Firmware 4.3.1 · Android 16</sub> | Note Air4 C<br><sub>Firmware 4.2 · Android 13</sub> | Go 10.3<br><sub>Firmware 4.2 · Android 12</sub> | Go 10.3 Gen II Lumi<br><sub>Firmware 4.2</sub> | Note Air 2 Plus<br><sub>2022 firmware</sub> | NoteX3 Pro<br><sub>Firmware 4.2 · Android 12</sub> | Not a Boox tablet<br><sub>Android 11 or later</sub> |
-| :-- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| **The suite** |  |  |  |  |  |  |  |  |
-| Installs and opens | T0 | ● | ◐ | ◐ | ◐ | ◐ | ◐ | ● |
-| Updates itself from GitHub | T0 | ● |  |  |  |  |  |  |
-| The app's own language | T0 | ● <sup>1</sup> |  |  |  |  | ◐ <sup>2</sup> | ● <sup>3</sup> |
-| **Home screen** |  |  |  |  |  |  |  |  |
-| BooxUltimatum home | T0 | ● |  |  | ◐ <sup>4</sup> |  |  | ● <sup>5</sup> |
-| Boox shelf and Boox functions | T0 | ● |  |  |  |  |  | – |
-| Boox-frozen apps shown dimmed | T0 | ● |  |  | ○ <sup>6</sup> |  |  |  |
-| Open a frozen app, freeze it again | T2 | ● |  |  |  |  |  |  |
-| **Sleep screen** · needs Boox firmware |  |  |  |  |  |  |  |  |
-| Sleep image mode | T0 | ● | <sup>7</sup> |  |  |  |  | – |
-| Updates while asleep | T0 | ● <sup>8</sup> |  |  |  |  |  | – |
-| Over Transparent | T2 | ○ <sup>9</sup> | ✕ <sup>10</sup> |  |  |  |  | – |
-| Power-off screen | T0 | ◔ <sup>11</sup> | ◐ <sup>12</sup> |  |  |  |  | – |
-| **Instant ink** · needs Boox firmware |  |  |  |  |  |  |  |  |
-| Instant ink in other apps | T0 | ● <sup>13</sup> |  |  | ◐ <sup>14</sup> | ◐ <sup>14</sup> | ◐ <sup>15</sup> | – |
-| **Nib** |  |  |  |  |  |  |  |  |
-| Nib draws, saves and exports | T0 | ● |  |  |  |  |  | ● <sup>16</sup> |
-| Nib's instant preview | T0 | ● |  |  |  |  |  | – |
-| **Battery** |  |  |  |  |  |  |  |  |
-| Battery log and Today | T0 | ● |  |  |  |  |  | ● <sup>17</sup> |
-| What kept the tablet awake | T1 | ● |  |  |  |  |  |  |
-| A note when Android restarts by itself | T1 | ● <sup>18</sup> |  |  |  |  |  |  |
-| Safeguards for a display that stays on | T0 | ○ <sup>19</sup> |  |  |  |  |  |  |
-| **Tweaks and fonts** |  |  |  |  |  |  |  |  |
-| Tweaks with the adb grants | T1 | ● |  |  |  |  |  |  |
-| Tweaks with Shizuku | T2 | ● | ◐ <sup>20</sup> | ◐ <sup>20</sup> |  |  |  |  |
-| The tablet font | T0 | ● |  |  |  |  |  |  |
-| Status bar icons shown or hidden | T1 | ● |  |  |  |  |  |  |
-| Google Fonts browser | T0 | ● |  |  |  |  |  |  |
-| *Seen working* |  | 21 of 23 | 3 of 23 | 2 of 23 | 3 of 23 | 2 of 23 | 3 of 23 | 5 of 23 |
+| Feature | Access | Note Air6 C<br><sub>Firmware 4.3.1 · Android 16</sub> | Note Air4 C<br><sub>Firmware 4.2 · Android 13</sub> | Go 10.3<br><sub>Firmware 4.2 · Android 12</sub> | Go 10.3 Gen II Lumi<br><sub>Firmware 4.2</sub> | Note Air 2 Plus<br><sub>2022 firmware</sub> | NoteX3 Pro<br><sub>Firmware 4.2 · Android 12</sub> | Tab Mini C<br><sub>Firmware 4.2 · Android 11</sub> | Not a Boox tablet<br><sub>Android 11 or later</sub> |
+| :-- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| **The suite** |  |  |  |  |  |  |  |  |  |
+| Installs and opens | T0 | ● | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ <sup>1</sup> | ● |
+| Updates itself from GitHub | T0 | ● |  |  |  |  |  |  |  |
+| The app's own language | T0 | ● <sup>2</sup> |  |  |  |  | ◐ <sup>3</sup> |  | ● <sup>4</sup> |
+| **Home screen** |  |  |  |  |  |  |  |  |  |
+| BooxUltimatum home | T0 | ● |  |  | ◐ <sup>5</sup> |  |  |  | ● <sup>6</sup> |
+| Boox shelf and Boox functions | T0 | ● |  |  |  |  |  |  | – |
+| Boox-frozen apps shown dimmed | T0 | ● |  |  | ○ <sup>7</sup> |  |  |  |  |
+| Open a frozen app, freeze it again | T2 | ● |  |  |  |  |  |  |  |
+| **Sleep screen** · needs Boox firmware |  |  |  |  |  |  |  |  |  |
+| Sleep image mode | T0 | ● | <sup>8</sup> |  |  |  |  | ◐ <sup>9</sup> | – |
+| Updates while asleep | T0 | ● <sup>10</sup> |  |  |  |  |  |  | – |
+| Over Transparent | T2 | ○ <sup>11</sup> | ✕ <sup>12</sup> |  |  |  |  |  | – |
+| Power-off screen | T0 | ◔ <sup>13</sup> | ◐ <sup>14</sup> |  |  |  |  |  | – |
+| **Instant ink** · needs Boox firmware |  |  |  |  |  |  |  |  |  |
+| Instant ink in other apps | T0 | ● <sup>15</sup> |  |  | ◐ <sup>16</sup> | ◐ <sup>16</sup> | ◐ <sup>17</sup> | ◐ <sup>18</sup> | – |
+| **Nib** |  |  |  |  |  |  |  |  |  |
+| Nib draws, saves and exports | T0 | ● |  |  |  |  |  | ◔ <sup>19</sup> | ● <sup>20</sup> |
+| Nib's instant preview | T0 | ● |  |  |  |  |  | ◐ <sup>21</sup> | – |
+| **Battery** |  |  |  |  |  |  |  |  |  |
+| Battery log and Today | T0 | ● |  |  |  |  |  |  | ● <sup>22</sup> |
+| What kept the tablet awake | T1 | ● |  |  |  |  |  |  |  |
+| A note when Android restarts by itself | T1 | ● <sup>23</sup> |  |  |  |  |  |  |  |
+| Safeguards for a display that stays on | T0 | ○ <sup>24</sup> |  |  |  |  |  |  |  |
+| **Tweaks and fonts** |  |  |  |  |  |  |  |  |  |
+| Tweaks with the adb grants | T1 | ● |  |  |  |  |  |  |  |
+| Tweaks with Shizuku | T2 | ● | ◐ <sup>25</sup> | ◐ <sup>25</sup> |  |  |  |  |  |
+| The tablet font | T0 | ● |  |  |  |  |  |  |  |
+| Status bar icons shown or hidden | T1 | ● |  |  |  |  |  |  |  |
+| Google Fonts browser | T0 | ● |  |  |  |  |  |  |  |
+| *Seen working* |  | 21 of 23 | 3 of 23 | 2 of 23 | 3 of 23 | 2 of 23 | 3 of 23 | 5 of 23 | 5 of 23 |
 
 ### Notes
 
-1. Simplified Chinese seen on the tablet, drawn in its own system font, which has Chinese (issue #6).
-2. Every page read in Chinese on a tablet set to Chinese, with the translation added to 0.11.0, before the Language row existed. The Language row's route for Android 11 and 12 isn't checked yet.
-3. The Language row and Android's own App languages screen, in Simplified Chinese and back.
-4. In use when its owner reported that Boox-frozen apps were missing from it (issue #3).
-5. On the emulator, and on a Bigme B7 by its owner's report.
-6. Built in 0.7.0 from its owner's report (issue #3). Not confirmed on that tablet since.
-7. Its owner was asked to try it in issue #5, as the way round the missing sticker album. No answer yet.
-8. Checked on battery. Measured there, the one-minute step cost about 1.6 mAh an hour, so it now runs only while charging.
-9. Built from Boox's own code and checked against renders on the emulator. Not yet seen through a real sleep.
-10. Boox's settings on this tablet have no sticker album, so the plate has nowhere to go (issue #5).
-11. Boox saves its copy of the picture, per its own log. The screen at a real power-off isn't looked at yet.
-12. Its owner reports that the power-off screen works (issue #5).
-13. With a real pen in Sketchbook.
-14. No effect on 0.4.1. Its owner reported it working once 0.5 found the pen by how it behaves and checked usage access (issues #1 and #2).
-15. Its owner uses it for handwriting, through the direct display route (issue #6).
-16. Without the display's preview: Nib draws every stroke itself.
-17. With a battery log copied from a Note Air6 C.
-18. Android 16 asks for one more grant, READ_DROPBOX_DATA, to read where a restart is recorded.
-19. Switch off a display that stays on, and Refresh the sleep screen while asleep, are on by default since 0.10.1. Neither has been seen to work yet.
-20. Through Shizuku's direct route. Shizuku's helper service never starts on this tablet, and since 0.9.0 commands don't need it (issue #4).
+1. Boox's App Freeze froze both apps right after they were installed, and they started once its switch was turned off for each (issue #7).
+2. Simplified Chinese seen on the tablet, drawn in its own system font, which has Chinese (issue #6).
+3. Every page read in Chinese on a tablet set to Chinese, with the translation added to 0.11.0, before the Language row existed. The Language row's route for Android 11 and 12 isn't checked yet.
+4. The Language row and Android's own App languages screen, in Simplified Chinese and back.
+5. In use when its owner reported that Boox-frozen apps were missing from it (issue #3).
+6. On the emulator, and on a Bigme B7 by its owner's report.
+7. Built in 0.7.0 from its owner's report (issue #3). Not confirmed on that tablet since.
+8. Its owner was asked to try it in issue #5, as the way round the missing sticker album. No answer yet.
+9. Applied from the Sleep page and seen on the panel through a real sleep (issue #7).
+10. Checked on battery. Measured there, the one-minute step cost about 1.6 mAh an hour, so it now runs only while charging.
+11. Built from Boox's own code and checked against renders on the emulator. Not yet seen through a real sleep.
+12. Boox's settings on this tablet have no sticker album, so the plate has nowhere to go (issue #5).
+13. Boox saves its copy of the picture, per its own log. The screen at a real power-off isn't looked at yet.
+14. Its owner reports that the power-off screen works (issue #5).
+15. With a real pen in Sketchbook.
+16. No effect on 0.4.1. Its owner reported it working once 0.5 found the pen by how it behaves and checked usage access (issues #1 and #2).
+17. Its owner uses it for handwriting, through the direct display route (issue #6).
+18. In Sketchbook, through the direct display route and without Shizuku. The display refuses one optional pen call, which the app logs once and carries on (issue #7).
+19. Drew with a real pen; saving and exporting a drawing are not tried yet (issue #7).
+20. Without the display's preview: Nib draws every stroke itself.
+21. With a real pen on Nib 0.6.1: the preview followed the pen, and the stroke landed after the pause (issue #7).
+22. With a battery log copied from a Note Air6 C.
+23. Android 16 asks for one more grant, READ_DROPBOX_DATA, to read where a restart is recorded.
+24. Switch off a display that stays on, and Refresh the sleep screen while asleep, are on by default since 0.10.1. Neither has been seen to work yet.
+25. Through Shizuku's direct route. Shizuku's helper service never starts on this tablet, and since 0.9.0 commands don't need it (issue #4).
 
 ### Where each column comes from
 
@@ -81,6 +86,7 @@ The same table is on the website, at [huuunleashed.github.io/BooxUltimatum/#tabl
 - **Go 10.3 Gen II Lumi:** Its owner's reports in [issue #2](https://github.com/huuunleashed/BooxUltimatum/issues/2) (Instant ink) and [issue #3](https://github.com/huuunleashed/BooxUltimatum/issues/3) (the home screen), and in the [r/Onyx_Boox thread](https://www.reddit.com/r/Onyx_Boox/comments/1wqqsfz/) linked from them.
 - **Note Air 2 Plus:** Its owner's report in [issue #1](https://github.com/huuunleashed/BooxUltimatum/issues/1) (Instant ink, on 0.6). The same owner has the Lumi.
 - **NoteX3 Pro:** Its owner's report in [issue #6](https://github.com/huuunleashed/BooxUltimatum/issues/6), which brought the Simplified Chinese translation.
+- **Tab Mini C:** Its owner's report in [issue #7](https://github.com/huuunleashed/BooxUltimatum/issues/7), with the app's own logcat, on 0.12.0 and Nib 0.6.1. The sleep screen, Nib's preview and Instant ink all worked without Shizuku, and Boox's App Freeze froze both apps right after they were installed.
 - **Not a Boox tablet:** The maintainer's Android 16 emulator, shaped like a Note Air6 C but without Boox firmware, and an owner's report of BooxUltimatum home on a Bigme B7 in the [r/Onyx_Boox thread](https://www.reddit.com/r/Onyx_Boox/comments/1wqqsfz/). BooxUltimatum hides what needs Boox firmware on such a tablet.
 
 <!-- device-matrix:end -->

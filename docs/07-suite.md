@@ -30,7 +30,7 @@ flowchart TB
 | `:hub` | `app.booxultimatum` | BooxUltimatum itself. Its application id and data stayed the same through the split, so installed copies update in place. |
 | `:nib` | `app.booxultimatum.nib` | Nib, the drawing app |
 | `:nib-engine` | `app.booxultimatum.nib.engine` | Nib's strokes, brushes, layers, undo and file format, with no Android code, so it's tested on the JVM (a Java virtual machine on a computer) |
-| `:kit:core` | `app.booxultimatum.kit.core` | `Tablet` (the tablet profile), `SuiteApp` and `Suite` (the registry, certificates, open and uninstall), `AppWork`, `PenNodes`. Its manifest declares the suite permission and package visibility for every app. |
+| `:kit:core` | `app.booxultimatum.kit.core` | `Tablet` (the tablet profile), `Firmware` (the firmware line from the build strings), `SuiteApp` and `Suite` (the registry, certificates, open and uninstall), `AppWork`, `PenNodes`. Its manifest declares the suite permission and package visibility for every app. |
 | `:kit:log` | `app.booxultimatum.kit.log` | `Logbook`, `Logger`, crash and exit capture, `Housekeeping` (storage limits and cleanup), the provider other suite apps read logs and storage through, `Redact` |
 | `:kit:ui` | `app.booxultimatum.kit.ui` | The theme, components and glyphs, the Archivo font and its licence |
 | `:kit:ink` | `app.booxultimatum.kit.ink` | `SurfaceInk` (the display calls), `PenInput` (the pen's kernel node), `PenDisplay` and `PenSession` (a session for an app drawing in its own window) |

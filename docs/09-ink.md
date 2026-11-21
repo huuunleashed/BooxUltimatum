@@ -183,6 +183,7 @@ Instant ink runs in BooxUltimatum and serves other apps. Those apps render their
 ## Verified and not
 
 - Verified on the maintainer's Note Air6 C (NA6C, FW 4.3): the native apps' single hold per session and the controller's scheme switches, multi-region mode with two exclusions, the geometry calls and the matrix, the style parameters read back, the fast mode index, and every call Nib 0.2 already made. On 2026-10-06, from the shell and with Android's stylus input command (no preview, since the display reads only the real pen), SurfaceFlinger's committed listener reported each held stroke's frame in Nib, and Nib's padded fountain ink measured as computed.
+- Reported by an owner on a Tab Mini C (FW 4.2, Android 11, issue #7), with a real pen and the app's logcat: the Direct route and the display's preview work from an ordinary app, without Shizuku, and a Nib stroke landed after the pause. `SET_REGION_PEN_CONFIG` (1049090) is refused with a `SecurityException`, so the per-part pen preview (the eraser end and the side button) isn't set there; `Epd` logs the refusal once and carries on. The remaining calls are unverified on 4.2.
 - Not yet *[verify]*:
   - bitmaps pushed from a non-system app, and how the layer shows colour;
   - finger touch control from an ordinary app;
@@ -207,7 +208,7 @@ Every finding from the study, and where it's used. Nothing is kept only in notes
 | Handwriting repaint mode only on monochrome screens | `AfterPause` pushes bitmaps rather than repainting; the mode is in `UpdateMode` for other screens |
 | `drawScreenHandWritingBitmap` for controls during a hold | `HandwritingLayer`, `Host.pushControls` (Nib's pills), `Host.pushInk` (Nib's exact ink after a pause) |
 | Multi-region mode keeps every excluded rectangle | `InkSession` opens in multi-region mode; Nib excludes all its cards at once |
-| Region pen config per pen part | `Epd.setRegionPenConfig`, `InkSession.setPenButtons`: the eraser end previews an eraser track, the side button a chosen tool (Nib) |
+| Region pen config per pen part | `Epd.setRegionPenConfig`, `InkSession.setPenButtons`: the eraser end previews an eraser track, the side button a chosen tool (Nib). Refused on FW 4.2, where the parts keep the firmware default (issue #7) |
 | Stroke styles 0 to 7 in production use by the native app | Every style offered by default in Nib; the old "unverified" gate is only for styles the native app doesn't use |
 | Style parameters (fountain sensitivity and smoothing, charcoal tilt, square nib) | `InkStroke.params` from each Nib brush's settings; originals restored at close and on crash |
 | Widths in pixels at 300 dpi, × zoom; pens 0.1 to 2 mm, marker 0.5 to 8 mm | `nib-engine` width units and ranges |

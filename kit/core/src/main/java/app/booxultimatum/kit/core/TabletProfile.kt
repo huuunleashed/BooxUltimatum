@@ -20,7 +20,7 @@ data class TabletProfile(
     val manufacturer: String,
     val model: String,
     val series: BooxSeries,
-    /** Boox firmware line such as "4.3", read from the build display id; null when it doesn't follow Boox's pattern. */
+    /** Boox firmware line such as "4.3", read from the build display id or the build fingerprint; null when neither follows Boox's pattern. */
     val firmware: String?,
     val android: String,
     val platform: String,
@@ -70,7 +70,7 @@ object Tablet {
             manufacturer = Build.MANUFACTURER.orEmpty(),
             model = Build.MODEL.orEmpty(),
             series = if (boox) series(Build.MODEL.orEmpty()) else BooxSeries.NotBoox,
-            firmware = FIRMWARE.find(Build.DISPLAY.orEmpty())?.groupValues?.get(1),
+            firmware = Firmware.from(Build.DISPLAY, Build.FINGERPRINT),
             android = Build.VERSION.RELEASE.orEmpty(),
             platform = if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL.takeUnless { it == Build.UNKNOWN } ?: Build.BOARD else Build.BOARD,
             pen = pen,
@@ -115,5 +115,4 @@ object Tablet {
     }
 
     private val BOOX_WORDS = listOf("onyx", "boox")
-    private val FIRMWARE = Regex("""_(\d+\.\d+(?:\.\d+)?)-rel""")
 }
