@@ -136,7 +136,7 @@ object Epd {
     @Volatile var route: Route? = null
         private set
 
-    /** The pen's pressure range, a device constant (4096 on NA6C FW 4.3), read when the route was found. */
+    /** Maximum pressure read when the route was found (4095 on Note Air6 C 4.3.1). */
     @Volatile var maxTouchPressure: Float? = null
         private set
 
@@ -171,12 +171,12 @@ object Epd {
                 return route
             }
         }
-        binder = null; route = null
+        binder = null; route = null; maxTouchPressure = null
         return null
     }
 
     private fun probe(b: IBinder): Boolean {
-        if (readInt(b, Code.GET_PEN_STATE) == null) return false
+        if (readInt(b, Code.GET_PEN_STATE) !in PenState.STOP..PenState.PAUSED) return false
         val p = readFloat(b, Code.GET_MAX_TOUCH_PRESSURE) ?: return false
         if (p !in 1f..100_000f) return false
         maxTouchPressure = p
@@ -223,8 +223,7 @@ object Epd {
     fun strokeParameters(style: Int): FloatArray? {
         val b = binder ?: return null
         return transact(b, Code.GET_STROKE_PARAMETERS, { writeInt(style) }) { r ->
-            val n = r.readInt()
-            if (n !in 0..64) null else FloatArray(n) { r.readFloat() }
+            r.floatList(0..64)
         }
     }
 
@@ -383,8 +382,7 @@ object Epd {
     fun panelToScreenMatrix(): FloatArray? {
         val b = binder ?: return null
         return transact(b, Code.GET_EPD_TO_VIEW_MATRIX, {}) { r ->
-            val n = r.readInt()
-            if (n !in 1..32) null else FloatArray(n) { r.readFloat() }
+            r.floatList(1..32)
         }
     }
 
@@ -425,9 +423,21 @@ object Epd {
         return transact(b, code, write) { true } ?: false
     }
 
-    private fun readInt(b: IBinder, code: Int): Int? = transact(b, code, {}) { it.readInt() }
+    // Parcel primitives can read as zero past the end. Never treat a truncated reply as restorable settings.
+    private fun Parcel.floatList(counts: IntRange): FloatArray? {
+        if (dataAvail() < Int.SIZE_BYTES) return null
+        val count = readInt()
+        if (count !in counts || dataAvail() < count * Float.SIZE_BYTES) return null
+        return FloatArray(count) { readFloat() }.takeIf { it.all(Float::isFinite) }
+    }
 
-    private fun readFloat(b: IBinder, code: Int): Float? = transact(b, code, {}) { it.readFloat() }
+    private fun readInt(b: IBinder, code: Int): Int? = transact(b, code, {}) {
+        if (it.dataAvail() >= Int.SIZE_BYTES) it.readInt() else null
+    }
+
+    private fun readFloat(b: IBinder, code: Int): Float? = transact(b, code, {}) {
+        if (it.dataAvail() >= Float.SIZE_BYTES) it.readFloat().takeIf(Float::isFinite) else null
+    }
 
     private inline fun <T> transact(b: IBinder, code: Int, write: Parcel.() -> Unit, read: (Parcel) -> T?): T? {
         val data = Parcel.obtain()

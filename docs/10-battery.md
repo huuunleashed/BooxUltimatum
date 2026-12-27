@@ -56,9 +56,15 @@ The navigation rail keeps its five sections. Battery becomes a section of four p
 | Tab | Question | What it holds | Moves in from |
 |---|---|---|---|
 | **Today** | Is it OK? How long? What happened? | Verdict and up to three findings, the gauge and time left, the last 24 hours as a strip and a list of episodes, recording health | Battery (gauge, status), Overview (drain) |
-| **History** | How has it been? Did the change help? | Window 24 h, 3, 7 or 30 days; a day table; discharge sessions; standby trend; marks and before and after | Battery › Measure drain, Past measurements, Battery log |
+| **History** | How has it been? Did the change help? | Two adjacent periods of 24 h, 3, 7 or 30 days, daily totals, discharge sessions, standby trend and marks | Battery › Measure drain, Past measurements, Battery log |
 | **Causes** | What used the battery? | By state, by app in use, what kept the tablet awake and woke it, radios and light, restricted apps | Battery › Why it wakes, Overview › Access (partly) |
-| **Health** | Is the battery healthy? | Capacity as learned, cycles, health, temperature, how it charges, the 80 % limit note | Battery › Readings |
+| **Health** | Is the battery healthy? | Reported full charge and design capacity where available, learned capacity, cycles, condition, temperature, charging and the 80 % limit | Battery › Readings |
+
+**Compare battery drain** shows the most recent period and the preceding period of the same length. Each rate uses the total charge divided by the recorded time in that state, expressed as a share of full capacity per hour. A segment crossing the boundary contributes in proportion to its overlap. Charging and gaps are excluded. Sleep includes a display that stayed on, since it still used charge while you were away. Each cell needs an hour of readings. A shorter sample shows its duration and a dash. Different apps, lighting and coverage can affect the rates. Copy figures includes the labels, estimates, durations and explanation. It omits dates, app names, notes and identifiers.
+
+Only History requests up to 60 days for this comparison. The baseline still uses 30 days. Neither the comparison nor the two capacity readings adds a wakeup, a grant or a background task.
+
+**Capacity** separates the full charge and design capacity in Android’s battery broadcast from estimates based on the charge counter and level. The reported full charge can exceed design capacity, so the page gives both values without assigning a wear score. A measured 3700 mAh counts as a reading even though the fallback has the same value.
 
 **Recording** (pause, resume, export, share a report, where the files are) is a plate at the foot of History, and the module row in Suite stays as it is. **Tools** leaves the section. *Battery usage* becomes a link in Causes, and *Force deep sleep now* moves to Device › Access beside the other privileged actions, labelled as a developer test.
 

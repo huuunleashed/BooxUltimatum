@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import app.booxultimatum.R
 import app.booxultimatum.core.BatterySnapshot
 import app.booxultimatum.core.battery.BatteryModel
+import app.booxultimatum.core.battery.Timelines
 import app.booxultimatum.kit.ui.Format
 import app.booxultimatum.kit.ui.InstrumentPage
 import app.booxultimatum.kit.ui.Key
@@ -23,24 +24,26 @@ import app.booxultimatum.kit.ui.rememberReading
 import app.booxultimatum.kit.ui.theme.Ink
 import app.booxultimatum.kit.ui.theme.Space
 
-/** The capacity the timeline reports while the log has no counter data to learn from. */
-private const val UNLEARNED_MAH = 3700.0
-
 /** Is the battery healthy? Capacity as the log learned it, what Android reports, and how it charges. */
 @Composable
 fun BatteryHealthScreen(readKey: Int, compact: Boolean, onReadAgain: () -> Unit) {
     val context = LocalContext.current
     val b = rememberReading(readKey) { BatterySnapshot.read(context) }
-    val learned = rememberReading(readKey) { BatteryModel.load(context, 24 * 3_600_000L).full.capacityMah }
+    val reading = rememberReading(readKey) { BatteryModel.load(context, 24 * 3_600_000L, fresh = readKey > 0) }
     InstrumentPage(compact) {
         item { ScreenHeader(stringResource(R.string.dest_battery_health), null) { Key(stringResource(R.string.action_read_again), onClick = onReadAgain, primary = true) } }
-        if (b == null || learned == null) {
+        if (b == null || reading == null) {
             item { Reading() }
             return@InstrumentPage
         }
-        val known = learned.takeIf { it != UNLEARNED_MAH }
+        val known = Timelines.learnedCapacity(reading.rows)
         item {
             Plate(stringResource(R.string.bh_plate_capacity)) {
+                if (b.fullChargeMah != null || b.designMah != null) {
+                    SpecRow(stringResource(R.string.bh_reported_full), b.fullChargeMah?.let { Format.mah(context, it) } ?: stringResource(R.string.value_not_reported))
+                    SpecRow(stringResource(R.string.bh_design), b.designMah?.let { Format.mah(context, it) } ?: stringResource(R.string.value_not_reported))
+                    Paragraph(stringResource(R.string.bh_reported_note), color = Ink.Legend, modifier = Modifier.padding(vertical = Space.s))
+                }
                 Paragraph(stringResource(R.string.bh_capacity_explain), color = Ink.Legend, modifier = Modifier.padding(vertical = Space.s))
                 SpecRow(stringResource(R.string.bh_learned), known?.let { Format.mah(context, it) } ?: stringResource(R.string.bh_not_enough_log))
                 SpecRow(
@@ -71,7 +74,7 @@ fun BatteryHealthScreen(readKey: Int, compact: Boolean, onReadAgain: () -> Unit)
                     )
                     SpecRow(
                         stringResource(R.string.bh_time_to_full),
-                        known?.let { timeToFullText(context, it, b) } ?: stringResource(R.string.bh_unknown),
+                        (b.fullChargeMah ?: known)?.let { timeToFullText(context, it, b) } ?: stringResource(R.string.bh_unknown),
                         note = stringResource(R.string.bh_time_to_full_note),
                     )
                 } else {

@@ -25,6 +25,8 @@ data class BatterySnapshot(
     val health: BatteryHealth,
     val technology: String?,
     val cycleCount: Int?,
+    val fullChargeMah: Double?,
+    val designMah: Double?,
     val interactive: Boolean,
     val sinceBootMs: Long,
     val asleepFraction: Double,
@@ -33,6 +35,10 @@ data class BatterySnapshot(
     val charging get() = status == ChargeStatus.Charging
 
     companion object {
+        // Optional battery broadcast extras on Note Air6 C 4.3.1, in µAh. Never infer wear from their ratio.
+        internal fun capacityMah(microAh: Int?): Double? =
+            microAh?.takeIf { it > 0 && it != Int.MAX_VALUE }?.div(1000.0)
+
         fun read(context: Context): BatterySnapshot {
             val bm = context.getSystemService(BatteryManager::class.java)
             val pm = context.getSystemService(PowerManager::class.java)
@@ -79,6 +85,8 @@ data class BatterySnapshot(
                 },
                 technology = sticky?.getStringExtra(BatteryManager.EXTRA_TECHNOLOGY)?.takeIf { it.isNotBlank() },
                 cycleCount = if (Build.VERSION.SDK_INT >= 34) extra(BatteryManager.EXTRA_CYCLE_COUNT)?.takeIf { it >= 0 } else null,
+                fullChargeMah = capacityMah(extra("android.os.extra.FULL_CHARGE")),
+                designMah = capacityMah(extra("android.os.extra.FULL_CHARGE_DESIGN")),
                 interactive = pm.isInteractive,
                 sinceBootMs = elapsed,
                 asleepFraction = if (elapsed > 0) (elapsed - awake).toDouble() / elapsed else 0.0,

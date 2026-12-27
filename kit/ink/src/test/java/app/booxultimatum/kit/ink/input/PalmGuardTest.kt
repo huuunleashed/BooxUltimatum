@@ -14,7 +14,7 @@ class PalmGuardTest {
         override fun notifyAppDied(pid: Int) = Unit
         override fun clearFastMode() = Unit
         override fun restoreTouch() = Unit
-        override fun restoreParams(style: Int, params: FloatArray) = Unit
+        override fun restoreParams(style: Int, params: FloatArray) = true
     })
 
     private class FakePanel(var accept: Boolean = true) : PalmGuard.Panel {

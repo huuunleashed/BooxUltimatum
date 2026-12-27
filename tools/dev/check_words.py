@@ -5,6 +5,7 @@ The unit test test_check_words.py runs it over the repository on every push.
 """
 import glob
 import os
+from pathlib import Path
 import re
 import sys
 
@@ -63,7 +64,7 @@ def problems(root=ROOT):
     found = []
     for pattern in PATTERNS:
         for path in sorted(glob.glob(os.path.join(root, *pattern.split('/')))):
-            xml = open(path, encoding='utf-8').read()
+            xml = Path(path).read_text(encoding='utf-8')
             for name, message in check_text(xml):
                 found.append('%s: %s: %s' % (os.path.relpath(path, root).replace(os.sep, '/'), name, message))
     return found

@@ -70,7 +70,7 @@ class CanvasChoreographyTest {
         override fun notifyAppDied(pid: Int) = Unit
         override fun clearFastMode() = Unit
         override fun restoreTouch() = Unit
-        override fun restoreParams(style: Int, params: FloatArray) = Unit
+        override fun restoreParams(style: Int, params: FloatArray) = true
     })
     private val display = RecordingDisplay()
     private val clock = HandClock()

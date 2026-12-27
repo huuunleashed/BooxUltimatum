@@ -10,6 +10,7 @@ translatable="false"; those are never translated and must not appear in a locale
 """
 import glob
 import os
+from pathlib import Path
 import re
 import sys
 
@@ -171,7 +172,7 @@ def check_module(module, problems):
         return
     english = {}
     for path in sorted(glob.glob(os.path.join(english_dir, 'strings*.xml'))):
-        english[os.path.basename(path)] = parse(open(path, encoding='utf-8').read())
+        english[os.path.basename(path)] = parse(Path(path).read_text(encoding='utf-8'))
     for locale_dir in sorted(glob.glob(os.path.join(base_dir, 'values-*'))):
         if not os.path.isdir(locale_dir):
             continue
@@ -182,7 +183,7 @@ def check_module(module, problems):
                 problems.append('%s: there is no %s in the English folder' % (
                     os.path.relpath(path, ROOT).replace(os.sep, '/'), name))
                 continue
-            check_pair(path, english[name], parse(open(path, encoding='utf-8').read()), tag, problems)
+            check_pair(path, english[name], parse(Path(path).read_text(encoding='utf-8')), tag, problems)
         for name in english:
             if not os.path.exists(os.path.join(locale_dir, name)):
                 problems.append('%s/%s: %s is missing' % (module, tag, name))
@@ -205,7 +206,7 @@ def suite_languages():
     if not os.path.exists(path):
         return {}
     found = {}
-    for folder, locale, endonym in ENUM.findall(open(path, encoding='utf-8').read()):
+    for folder, locale, endonym in ENUM.findall(Path(path).read_text(encoding='utf-8')):
         found[locale] = (folder, endonym)
     return found
 
@@ -215,7 +216,7 @@ def declared_locales(app):
     path = os.path.join(ROOT, app, 'src', 'main', 'res', 'xml', 'locales_config.xml')
     if not os.path.exists(path):
         return None
-    return LOCALE.findall(open(path, encoding='utf-8').read())
+    return LOCALE.findall(Path(path).read_text(encoding='utf-8'))
 
 
 def check_declarations(problems):
@@ -265,7 +266,7 @@ def report():
             continue
         total = 0
         for path in sorted(glob.glob(os.path.join(english_dir, 'strings*.xml'))):
-            for entry in parse(open(path, encoding='utf-8').read()).values():
+            for entry in parse(Path(path).read_text(encoding='utf-8')).values():
                 if not entry[2]:
                     total += 1
         tags = []
@@ -275,7 +276,7 @@ def report():
             tag = os.path.basename(locale_dir)[len('values-'):]
             count = 0
             for path in sorted(glob.glob(os.path.join(locale_dir, 'strings*.xml'))):
-                for entry in parse(open(path, encoding='utf-8').read()).values():
+                for entry in parse(Path(path).read_text(encoding='utf-8')).values():
                     if not entry[2]:
                         count += 1
             tags.append((tag, count))

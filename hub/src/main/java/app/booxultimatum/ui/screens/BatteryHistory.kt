@@ -51,6 +51,7 @@ import app.booxultimatum.kit.ui.theme.Ink
 import app.booxultimatum.kit.ui.theme.Lines
 import app.booxultimatum.kit.ui.theme.Space
 import app.booxultimatum.ui.battery.BatteryText
+import app.booxultimatum.ui.battery.DrainComparisonPlate
 import app.booxultimatum.ui.battery.EarlierMeasurementsPlate
 import app.booxultimatum.ui.battery.MarksPlate
 import app.booxultimatum.ui.battery.RecordingPlate
@@ -131,7 +132,7 @@ fun BatteryHistoryScreen(readKey: Int, compact: Boolean, onReadAgain: () -> Unit
     val index = window
     val windowMs = HISTORY_WINDOWS_MS[index]
     val reading = rememberReading(Triple(readKey, changes, index)) {
-        HistoryReading(index, BatteryModel.load(context, windowMs, fresh = fresh))
+        HistoryReading(index, BatteryModel.load(context, windowMs, fresh = fresh, compare = true))
     }
     val labels = historyWindowLabels()
 
@@ -151,6 +152,12 @@ fun BatteryHistoryScreen(readKey: Int, compact: Boolean, onReadAgain: () -> Unit
             item { Reading() }
         } else {
             val view = reading.view
+            view.comparison?.let { comparison ->
+                item {
+                    DrainComparisonPlate(comparison, labels[reading.window], view.full.capacityMah)
+                    Spacer(Modifier.height(Space.xxl))
+                }
+            }
             item {
                 MarksPlate(view, onMarked = { changes++ })
                 Spacer(Modifier.height(Space.xxl))

@@ -85,6 +85,38 @@ There are two fountain pens, and they are not the same law. The older one (type 
 
 **Charcoal and tilt.** With tilt on and a tilt scale of s (3 by default), the width grows by 1 + s · g(θ), where θ is the pen's angle from upright. The angle combines both tilt axes: tilts of 45° and 45° give 60°. g is 0 up to 10°, then 0.07 at 20°, 0.2 at 30°, 0.51 at 45°, 1.04 at 60°, 1.49 at 70° and 2.02 at 80°. That's close to 1/cos θ − 1 up to 60°. A broader stroke isn't lighter. At a usual writing tilt of 40° to 50°, a charcoal lays down two to three times its width. That is why Nib's charcoal preview looked much thicker than its ink when Nib ignored tilt below 30°.
 
+## Checking a firmware update
+
+On the Note Air6 C, firmware 4.3.1 starts SurfaceFlinger from `/system/bin/surfaceflinger`. The process was running, but the adb shell could not read the executable. It reported no file at `/system/lib64/libsurfaceflinger.so`. Neither result establishes how the compositor is linked. No full firmware image or partition dump was used.
+
+Three readable libraries under `/system/lib64` matched their 4.3 copies byte for byte. The exported JNI names connect `libonyx_pen_touch_reader.so` to the SDK’s `RawInputReader` and `libonyx_epd_listener.so` to the framework’s `EpdEventListener`. The latter dispatches display updates, activity changes and input events. The pen engine is in `libneopen_jni.so`. None of these checks establishes that SurfaceFlinger loads those libraries.
+
+For a new build, keep a local copy of `/system/framework/framework.jar` in the ignored captures folder. Check its SHA-256 against the tablet’s before using it. Run these commands from the repository root, with jadx on the path.
+
+```text
+jadx --no-res --no-replace-consts --single-class android.onyx.ViewUpdateHelper --single-class-output captures/ViewUpdateHelper.java captures/framework.jar
+python tools/dev/check_ink_codes.py captures/ViewUpdateHelper.java
+```
+
+The checker accepts several files and compares each named field with the kit. All 42 codes matched on both 4.3 and 4.3.1. This does not check payloads, permissions or behaviour. One change outside the call table matters for partial refreshes. The newer helper maps the requested rectangle through the view transform and rounds outwards. The older whole-view path could request a full refresh for a rotated view.
+
+### Where a pen sample goes
+
+Notes 46313 and its earlier build 46037 have the same decompiled `RawInputReader` after normalising jadx’s generated field numbers. The visible change in `TouchHelper` is a diagnostic log for drawing and input. This is a comparison of those two classes alone.
+
+The native reader’s callback is `onTouchPointReceived(FFIIIZZZIJ)V`. On pen down the Java reader refreshes its raw-to-screen matrix. It applies that matrix, falling back to the display’s mapping call if unavailable, then subtracts the host view’s position on screen. Move filtering happens **after** that conversion. A repeated move can be skipped when the sum of the absolute x and y changes divided by elapsed milliseconds is below 0.005 and raw pressure changes by at most 2. The interval must be positive. The separate event listener calls `onEpdEvent(String)` for display and system messages.
+
+On the Note Air6 C with 4.3.1, coordinate queries confirmed that the input to `MAP_EPD_TO_VIEW` is in **pen sensor units**. Passing a panel pixel there would scale it a second time. The following example uses raw (840, 1680), which becomes panel (100, 200) at a scale of 1/8.4. The transforms use continuous coordinates, so there is no subtraction of an extra pixel at the far edge.
+
+| Android rotation | Panel (x, y) to screen | Example screen result |
+|---|---|---|
+| 0 | (1860 − y, x) | (1660, 100) |
+| 1 | (x, y) | (100, 200) |
+| 2 | (y, 2480 − x) | (200, 2380) |
+| 3 | (2480 − x, 1860 − y) | (2380, 1660) |
+
+Six points in each orientation gave the same screen result from the combined and single mapping calls. The inverse returned each input pair. These were coordinate queries. They say nothing about latency or the physical pen’s accuracy.
+
 ## The display interface
 
 Every call goes to the `SurfaceFlinger` service with the interface token `android.ui.ISurfaceComposer`, then the payload. Codes and layouts are the ones that FW 4.3's `android.onyx.ViewUpdateHelper` sends. An ordinary app may make them (the helper class itself is a hidden API for a targetSdk-36 app). ✓ marks calls verified on the maintainer's Note Air6 C.
@@ -117,9 +149,11 @@ Every call goes to the `SurfaceFlinger` service with the interface token `androi
 | Layer | draw a bitmap | 1049092 | int x, y, w, h, byteCount, blob of `copyPixelsToBuffer` ARGB_8888 bytes, 2 MB at most |
 | Geometry | screen → display ✓ | 16711724 | float x, y → float, float |
 | | pen sensor (digitizer) → screen ✓ | 16711723 | float x, y → float, float |
+| | pen sensor → display and screen ✓ | 16711725 | float x, y → panel x, y then screen x, y (four floats, checked from the shell on 4.3.1) |
+| | screen → pen sensor ✓ | 16711726 | float x, y → raw x, y (two floats, checked from the shell on 4.3.1) |
 | | display → screen matrix ✓ | 1049344 | → int n, n floats (3 × 3 row-major, then the pen sensor scale) |
 | | display size ✓, pen sensor size ✓ | 16711727/16711712, 16711706/16711707 | → float |
-| | max pressure ✓ | 1048618 | → float (4096) |
+| | max pressure ✓ | 1048618 | → float (4095 on 4.3.1, for 4096 possible values including zero) |
 
 Update modes are the refresh modes the display can run. These are the firmware's numbers: DU 1, GU 2, GC4 3, A2 4, default 5, Regal 6, Regal plus 9, GC 98, GCC 107, deep GC 108, handwriting repaint 524290, DU quality 2305, A2 quality 2308, DU4 2312, mono A2 33554436.
 
@@ -132,6 +166,8 @@ The display keeps all of this after the process that set it dies: an app killed 
 **The preview has no opacity of its own.** The display never blends a preview colour: BOOX's own note app sends an opaque colour for every style, and its one translucent pen, the marker, gets its 50 % by compositing its own segments before the pixels leave the app, not by asking the display to blend ([verify] read from the decompiled app, not yet confirmed with a pen on the tablet). So a preview is always solid, and a brush whose ink is lighter would draw bolder under the nib than after the lift.
 
 Nib sends the colour the finished ink will leave instead: a brush whose ink is a share of a dab, or whose opacity is below 1, previews in the grey that share leaves on paper. A half-opaque black previews at `#808080`, and the marker keeps its own half alpha rather than being lightened twice. What this cannot do is composite over ink already on the page: a solid grey does not behave like a translucent stroke where lines cross. The greys themselves were seen on the tablet in the marker style; whether every other style shows them the same way is [verify].
+
+On 4.3.1 the nine styles from 0 to 8 returned 0, 2, 2, 0, 2, 6, 2, 4 and 3 parameters. These are snapshots of shared settings. A session saves the actual values before changing them and skips the override if the reply is empty, truncated or invalid. A refused restore stays on record for another session or the next process.
 
 ## How `kit:ink` is built
 

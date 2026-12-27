@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="bh_reported_full">Full charge reported by Android</string>
+    <string name="bh_design">Design capacity</string>
+    <string name="bh_reported_note">Full charge can vary and may exceed design capacity. These readings alone can’t tell you how much the battery has aged.</string>
     <string name="bh_plate_capacity">Capacity</string>
     <string name="bh_capacity_explain">How much charge the battery holds, worked out from the charge counter and level recorded in your log. Until the log has a usable reading, it shows Not enough log yet.</string>
     <string name="bh_learned">Learned capacity</string>

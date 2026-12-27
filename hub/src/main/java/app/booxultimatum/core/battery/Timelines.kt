@@ -18,7 +18,7 @@ object Timelines {
      */
     fun build(rows: List<BatteryRow>, nowMs: Long, foreground: List<ForegroundSpan> = emptyList()): Timeline {
         val sorted = rows.sortedBy { it.epoch }
-        val capacity = capacityOf(sorted)
+        val capacity = learnedCapacity(sorted) ?: DEFAULT_CAPACITY_MAH
         val segments = segmentsOf(sorted, capacity)
         return Timeline(
             episodes = episodesOf(segments, foreground),
@@ -29,12 +29,13 @@ object Timelines {
         )
     }
 
-    private fun capacityOf(rows: List<BatteryRow>): Double =
+    /** Latest usable reading in chronological rows. A real measurement can equal the fallback. */
+    internal fun learnedCapacity(rows: List<BatteryRow>): Double? =
         rows.asReversed().firstNotNullOfOrNull { row ->
-            row.chargeMah?.takeIf { it > 0 && row.level >= 50 }?.let { it * 100 / row.level }
-        } ?: DEFAULT_CAPACITY_MAH
+            row.chargeMah?.takeIf { it.isFinite() && it > 0 && row.level in 50..100 }?.let { it * 100 / row.level }
+        }
 
-    private fun segmentsOf(rows: List<BatteryRow>, capacity: Double): List<Segment> {
+    internal fun segmentsOf(rows: List<BatteryRow>, capacity: Double): List<Segment> {
         val segments = ArrayList<Segment>(max(0, rows.size - 1))
         for (i in 1 until rows.size) {
             segments += segmentOf(rows[i - 1], rows[i], capacity, segments.lastOrNull()?.kind)

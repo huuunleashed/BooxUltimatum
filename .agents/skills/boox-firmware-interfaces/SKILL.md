@@ -9,6 +9,9 @@ Everything here was verified on a Note Air6 C with firmware 4.3 (Android 16) unl
 
 ## Finding things
 
+- **Compare firmware before assuming the pen path changed.** Decompile `android.onyx.ViewUpdateHelper` with jadx `--no-replace-consts` (otherwise the pressure code turns into `NanMap.START_VAR`). Run `python tools/dev/check_ink_codes.py <ViewUpdateHelper.java> ...` for a named comparison with the kit. All 42 match on Note Air6 C 4.3 and 4.3.1. The three readable pen and display libraries matched too. See [the comparison](../../../docs/09-ink.md#checking-a-firmware-update) for their roles. The shell was denied the SurfaceFlinger executable on 4.3.1.
+- **Capacity on 4.3.1.** The battery broadcast supplies optional integer µAh extras `android.os.extra.FULL_CHARGE` and `android.os.extra.FULL_CHARGE_DESIGN`. Ignore missing and invalid values. Full charge can exceed design capacity. Keep them separate from the estimate based on the charge counter.
+
 - **The firmware line is not always in `Build.DISPLAY`.** On a Tab Mini C on 4.2 it is `D60_SMT_V02_2022_0309`, while `ro.vendor.build.onyxfp` reads `..._4.2-rel_0603_...` (issue #7). `kit:core`'s `Firmware.from` takes the strings a caller gives it, in order: the hub passes the display id, then the vendor fingerprint, then the build fingerprint; `TabletProfile` passes the display id and `Build.FINGERPRINT`. Whether the app's own `getprop` can read the vendor property on that tablet, and whether `Build.FINGERPRINT` carries the line there, are both *[verify]*: the Note Air6 C's fingerprint is a stale `ONYX/TabBoox/TabBoox:13/TKQ1.` string.
 - Decompiled sources stay outside the repository; never commit firmware or APKs. Pull read-only with `tools/host/pull-apks.ps1` and decompile with jadx. The owner's machine keeps them in `%TEMP%\kcb\ss\{kcb,fw,svc}\sources`: `kcb` is `com.onyx` (Boox Settings and the dream), `fw` the framework with `android.onyx.*`, and `svc` services.jar.
 - Search with ripgrep, scoped to a subfolder such as `...\sources\com\onyx\common\dream`. PowerShell's `Select-String -Recurse` over the whole tree takes minutes, and a broad ripgrep over all of it can time out.
@@ -47,6 +50,8 @@ Everything here was verified on a Note Air6 C with firmware 4.3 (Android 16) unl
 
 ## Instant ink and the pen
 
+- **Raw and screen coordinates on 4.3.1.** Despite the name `MAP_EPD_TO_VIEW`, 16711723 takes raw pen sensor coordinates. 16711725 returns panel and screen pairs together, and 16711726 inverts the screen pair to raw. All four rotations checked on the Note Air6 C, [with examples](../../../docs/09-ink.md#where-a-pen-sample-goes). Notes 46313 maps each move before filtering repeats.
+
 - The app talks to SurfaceFlinger directly (token `android.ui.ISurfaceComposer`):
 
   | Code | What it does |
@@ -58,7 +63,7 @@ Everything here was verified on a Note Air6 C with firmware 4.3 (Android 16) unl
   | 16711686 | Stroke colour |
   | 16711692 | `ENABLE_POST` (int −1, int enable, int pid) |
   | 1048643 | `GET_PEN_STATE` |
-  | 1048618 | `GET_MAX_TOUCH_PRESSURE` (returns 4096.0; used as a probe) |
+  | 1048618 | `GET_MAX_TOUCH_PRESSURE` (4095.0 on 4.3.1, verified against the pen’s axis range, 4096 levels including zero) |
   | 1048722 | Auto-sync |
   | 16711700 | Repaint everything |
 

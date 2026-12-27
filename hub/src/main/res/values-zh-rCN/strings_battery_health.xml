@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="bh_reported_full">Android 报告的满充容量</string>
+    <string name="bh_design">设计容量</string>
+    <string name="bh_reported_note">满充容量会有波动，也可能高于设计容量。仅凭这些读数无法判断电池的老化程度。</string>
     <string name="bh_plate_capacity">容量</string>
     <string name="bh_capacity_explain">电池能容纳多少电量，根据日志中记录的充电计数器和电量推算。在日志有可用读数之前，会显示“日志数据不足”。</string>
     <string name="bh_learned">学习所得容量</string>

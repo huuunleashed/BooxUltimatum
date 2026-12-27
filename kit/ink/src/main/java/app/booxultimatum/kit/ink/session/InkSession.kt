@@ -41,7 +41,6 @@ class InkSession(
     private var exclusions = IntArray(0)
     private var buttonsRect: IntArray? = null
     private var buttons: List<Epd.ButtonStroke> = emptyList()
-    private val originals = LinkedHashMap<Int, FloatArray>()
 
     /** Strokes drawn under the current hold, and in the whole session. */
     var strokesInHold = 0
@@ -227,17 +226,19 @@ class InkSession(
     private fun send(s: InkStroke) {
         display.setStroke(s.style, s.widthPx, s.argb)
         val p = s.params ?: return
-        if (s.style !in originals) {
-            display.strokeParameters(s.style)?.let { original ->
-                originals[s.style] = original
-                guard.paramsChanged(s.style, original)
-            }
+        if (guard.hasParams(s.style)) {
+            display.setStrokeParameters(s.style, p)
+            return
         }
-        display.setStrokeParameters(s.style, p)
+        // A missing or empty reply gives us nothing we can reliably restore.
+        val original = display.strokeParameters(s.style)?.takeIf { it.isNotEmpty() } ?: return
+        guard.paramsChanged(s.style, original)
+        if (!display.setStrokeParameters(s.style, p)) guard.paramsRestored(s.style)
     }
 
     private fun restoreParams() {
-        originals.forEach { (style, p) -> display.setStrokeParameters(style, p); guard.paramsRestored(style) }
-        originals.clear()
+        guard.changedParams().forEach { (style, p) ->
+            if (display.setStrokeParameters(style, p)) guard.paramsRestored(style)
+        }
     }
 }

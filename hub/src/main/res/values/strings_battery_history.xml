@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="bhi_compare">Compare battery drain</string>
+    <string name="bhi_previous">Previous %1$s</string>
+    <string name="bhi_recent">Last %1$s</string>
+    <string name="bhi_copy">Copy figures</string>
+    <string name="bhi_copied">Copied</string>
+    <string name="bhi_compare_note">Each rate estimates how much of a full charge you use per hour off the charger. A dash means less than an hour was recorded. Sleep includes time the display stayed on while the tablet slept.</string>
     <!-- History: the window's totals, the standby trend, the days and the discharge sessions. Counts use plurals. -->
     <string name="bhi_question">How has it been? Did the change help?</string>
     <string name="bhi_read_window">Read at %1$s · window %2$s</string>

@@ -8,7 +8,7 @@
       "reference": true,
       "source": "The maintainer's tablet",
       "links": [["Evidence log", "https://github.com/huuunleashed/BooxUltimatum/blob/main/knowledge/experiments.md"]],
-      "about": "The maintainer's tablet, on firmware `4.3.1-rel_10162` (Android 16). Every check is recorded in [`knowledge/experiments.md`](knowledge/experiments.md). Its feature checks were made on `4.3-rel_0817`; since the tablet moved to 4.3.1 on 2026-11-01 the interfaces the suite depends on have been re-probed there and still answer."
+      "about": "The maintainer's tablet, on firmware `4.3.1-rel_10162` (Android 16). Every check is recorded in [`knowledge/experiments.md`](knowledge/experiments.md). The original checks used `4.3-rel_0817`. The battery comparison, capacity readings and restoration of Nib’s fountain pen settings were checked on 4.3.1."
     },
     {
       "id": "na4c",
@@ -209,7 +209,7 @@
           "name": "Nib's instant preview",
           "tier": "T0",
           "cells": {
-            "na6c": "v",
+            "na6c": ["v", "Drawing was checked on 4.3. On 4.3.1, Nib 0.6.2 restored the original fountain pen settings after leaving Diagnostics. Drawing was not repeated."],
             "tabminic": ["r", "With a real pen on Nib 0.6.1: the preview followed the pen, and the stroke landed after the pause (issue #7)."],
             "other": "n"
           }
@@ -226,6 +226,16 @@
             "na6c": "v",
             "other": ["v", "With a battery log copied from a Note Air6 C."]
           }
+        },
+        {
+          "name": "Compare battery drain",
+          "tier": "T0",
+          "cells": {"na6c": ["v", "All four periods checked on firmware 4.3.1. The 30-day choice survived a turn of the tablet."]}
+        },
+        {
+          "name": "Full charge and design capacity",
+          "tier": "T0",
+          "cells": {"na6c": ["v", "Both readings matched Android’s battery broadcast on firmware 4.3.1. Other firmware may omit either reading."]}
         },
         {
           "name": "What kept the tablet awake",

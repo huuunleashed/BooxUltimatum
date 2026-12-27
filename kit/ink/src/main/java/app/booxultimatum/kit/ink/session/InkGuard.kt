@@ -21,7 +21,7 @@ class InkGuard(private val undo: Undo = Undo.Display) {
         fun notifyAppDied(pid: Int)
         fun clearFastMode()
         fun restoreTouch()
-        fun restoreParams(style: Int, params: FloatArray)
+        fun restoreParams(style: Int, params: FloatArray): Boolean
 
         object Display : Undo {
             override fun endLiveSession(): Boolean {
@@ -33,7 +33,7 @@ class InkGuard(private val undo: Undo = Undo.Display) {
             override fun notifyAppDied(pid: Int) { if (Epd.connect() != null) Epd.appDie(pid) }
             override fun clearFastMode() { if (Epd.connect() != null) Epd.clearTransientUpdate(reset = true) }
             override fun restoreTouch() { TouchPanel.reset() }
-            override fun restoreParams(style: Int, params: FloatArray) { if (Epd.connect() != null) Epd.setStrokeParameters(style, params) }
+            override fun restoreParams(style: Int, params: FloatArray) = Epd.connect() != null && Epd.setStrokeParameters(style, params)
         }
     }
 
@@ -62,6 +62,7 @@ class InkGuard(private val undo: Undo = Undo.Display) {
     /** A style's parameters were replaced; [original] is what the display had before, the first time only. */
     @Synchronized fun paramsChanged(style: Int, original: FloatArray) { if (style !in params) { params[style] = original.copyOf(); write() } }
     @Synchronized fun paramsRestored(style: Int) { if (params.remove(style) != null) write() }
+    @Synchronized internal fun hasParams(style: Int) = style in params
 
     /** The parameters to put back for each style changed so far. */
     @Synchronized fun changedParams(): Map<Int, FloatArray> = params.mapValues { it.value.copyOf() }
@@ -80,14 +81,16 @@ class InkGuard(private val undo: Undo = Undo.Display) {
         }
         if (r.fastMode) { undo.clearFastMode(); done += "fast mode" }
         if (r.touch) { undo.restoreTouch(); done += "finger touch" }
-        r.params.forEach { (style, p) -> undo.restoreParams(style, p); done += "style $style parameters" }
+        r.params.forEach { (style, p) ->
+            if (undo.restoreParams(style, p)) done += "style $style parameters"
+            else params[style] = p
+        }
         if (done.isNotEmpty() || r.anything) log.w("display changes left by an ended process", "pid" to r.pid, "since" to r.since, "undone" to done.joinToString())
         return done
     }
 
     private fun recoverStale(f: File) {
         val text = f.takeIf { it.exists() }?.readText() ?: return
-        f.delete()
         undoRecord(text)
     }
 
@@ -119,7 +122,9 @@ class InkGuard(private val undo: Undo = Undo.Display) {
                 val params = LinkedHashMap<Int, FloatArray>()
                 lines.filter { it.first == "params" }.forEach { (_, v) ->
                     val style = v.substringBefore(':').toIntOrNull() ?: return@forEach
-                    val values = v.substringAfter(':', "").split(',').filter { it.isNotBlank() }.mapNotNull { it.toFloatOrNull() }
+                    val fields = v.substringAfter(':', "").split(',')
+                    if (fields.size > 64) return@forEach
+                    val values = fields.map { it.toFloatOrNull()?.takeIf(Float::isFinite) ?: return@forEach }
                     params[style] = values.toFloatArray()
                 }
                 return Record(pid, map["since"]?.toLongOrNull() ?: 0L, map["session"] == "1", map["fast"] == "1", map["touch"] == "1", params)

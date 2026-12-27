@@ -16,7 +16,7 @@ class InkSessionTest {
         override fun notifyAppDied(pid: Int) = Unit
         override fun clearFastMode() = Unit
         override fun restoreTouch() = Unit
-        override fun restoreParams(style: Int, params: FloatArray) = Unit
+        override fun restoreParams(style: Int, params: FloatArray) = true
     }
 
     private fun session(d: FakeInkDisplay) = InkSession(d, guard)
@@ -118,6 +118,44 @@ class InkSessionTest {
         d.clear()
         s.close()
         assertEquals(listOf("params 1 0.3,0.6", "release"), d.calls)
+        assertFalse(guard.outstanding)
+    }
+
+    @Test fun unreadableOrEmptyOriginalLeavesTheStyleAlone() {
+        val d = FakeInkDisplay()
+        val s = session(d)
+        d.params.clear()
+        s.open(InkStroke(1, 4f, -1, floatArrayOf(0.8f)), 2480)
+        d.params[1] = floatArrayOf()
+        s.setStroke(InkStroke(1, 6f, -1, floatArrayOf(0.9f)))
+        s.close()
+        assertEquals(2, d.calls.count { it == "get params 1" })
+        assertFalse(d.calls.any { it.startsWith("params ") })
+        assertFalse(guard.outstanding)
+    }
+
+    @Test fun refusedFirstWriteDoesNotLeaveAChangeToUndo() {
+        val d = FakeInkDisplay().apply { writable = false }
+        val s = session(d)
+        s.open(InkStroke(1, 4f, -1, floatArrayOf(0.8f)), 2480)
+        s.close()
+        assertFalse(guard.outstanding)
+        assertEquals(1, d.calls.count { it.startsWith("params ") })
+    }
+
+    @Test fun aFailedRestoreSurvivesUntilAnotherSessionCanRestoreTheFirstOriginal() {
+        val d = FakeInkDisplay()
+        val s = session(d)
+        s.open(InkStroke(1, 4f, -1, floatArrayOf(0.8f)), 2480)
+        d.writable = false
+        s.setStroke(InkStroke(1, 6f, -1, floatArrayOf(0.9f)))
+        s.close()
+        assertEquals(listOf(0.3f, 0.6f), guard.changedParams()[1]?.toList())
+        d.writable = true
+        val next = session(d)
+        next.open(InkStroke(1, 8f, -1, floatArrayOf(1f)), 2480)
+        next.close()
+        assertEquals(listOf(0.3f, 0.6f), d.params[1]?.toList())
         assertFalse(guard.outstanding)
     }
 

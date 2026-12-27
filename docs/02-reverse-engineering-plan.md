@@ -34,7 +34,7 @@ Goal: find out how the NA6C spends its energy and CPU, map every Onyx component,
 
 ## Phase 2 · Static analysis (no device risk; runs in parallel with Phase 3)
 
-1. `tools\host\pull-apks.ps1 -Filter onyx` pulls all Onyx APKs and the framework jars (`/system/framework/*onyx*`, `/system_ext/framework`).
+1. `tools\host\pull-apks.ps1 -Filter onyx -Framework` requests the Onyx APKs and framework jars. Check each local file against the tablet’s SHA-256 before trusting it. For the display client alone, see [the firmware comparison](09-ink.md#checking-a-firmware-update).
 2. Decompile them with **jadx** (a host tool). For each Onyx package, record in `knowledge/onyx-packages.json`: purpose; exported components; background services, receivers, alarms and jobs; wakelock tags; network endpoints; MMKV keys it reads; and hidden activities we can deep-link.
 3. Special targets:
    - The EPD/refresh stack (the class behind EInkWise, BSR, and the `EpdController` hooks from `onyxsdk-device`).

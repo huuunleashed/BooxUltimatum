@@ -25,6 +25,7 @@ data class BatteryView(
     val foreground: List<ForegroundSpan>,
     val marks: List<Mark>,
     val storedMah: Double?,
+    val comparison: DrainComparison? = null,
 )
 
 object BatteryModel {
@@ -32,20 +33,27 @@ object BatteryModel {
     private const val DAY_MS = 86_400_000L
     private const val CACHE_MS = 20_000L
 
-    private data class Key(val windowMs: Long, val logStamp: Long)
+    private data class Key(val windowMs: Long, val logStamp: Long, val compare: Boolean)
 
     @Volatile private var cached: Triple<Key, Long, BatteryView>? = null
 
     /** Blocking: call off the main thread. [fresh] skips the 20-second cache (the Read again key). */
-    fun load(context: Context, windowMs: Long, fresh: Boolean = false, nowMs: Long = System.currentTimeMillis()): BatteryView {
+    fun load(context: Context, windowMs: Long, fresh: Boolean = false, nowMs: Long = System.currentTimeMillis(), compare: Boolean = false): BatteryView {
         val ctx = context.applicationContext
         val stamp = BatteryLog.dir(ctx).listFiles().orEmpty().sumOf { f -> f.lastModified() + f.length() }
-        val key = Key(windowMs, stamp)
+        val key = Key(windowMs, stamp, compare)
         cached?.let { (k, at, view) -> if (!fresh && k == key && nowMs - at < CACHE_MS) return view }
         val since = nowMs - maxOf(HISTORY_DAYS * DAY_MS, windowMs)
-        val rows = BatteryRows.read(ctx, since)
+        // Only History needs the preceding window. Keep older samples out of the baseline and findings.
+        val start = if (compare) minOf(since, nowMs - 2 * windowMs) else since
+        val history = BatteryRows.read(ctx, start)
+        val rows = if (start == since) history else history.dropWhile { it.epoch < since }
         val foreground = runCatching { ForegroundReader.read(ctx, nowMs - 7 * DAY_MS, nowMs) }.getOrDefault(emptyList())
         val full = Timelines.build(rows, nowMs, foreground)
+        val comparison = if (compare) {
+            val segments = if (start == since) full.segments else Timelines.segmentsOf(history, full.capacityMah)
+            DrainComparison.from(segments, nowMs, windowMs)
+        } else null
         val baseline = Baselines.of(full, nowMs)
         val signals = runCatching { SignalReader.read(ctx) }.getOrDefault(Signals(null, true, false, null))
         val window = full.window(nowMs - windowMs, nowMs)
@@ -58,7 +66,7 @@ object BatteryModel {
         val stored = snapshot?.chargeCounterMah ?: snapshot?.let { full.capacityMah * it.levelPct / 100.0 }
         val estimate = stored?.let { Estimates.timeLeft(full, baseline, it, nowMs) }
         val marks = (Marks.fromRows(rows) + runCatching { Marks.fromJournal(Journal.entries(ctx)) }.getOrDefault(emptyList())).sortedBy { it.epoch }
-        return BatteryView(nowMs, windowMs, rows, window, full, baseline, signals, verdict, estimate, foreground, marks, stored)
+        return BatteryView(nowMs, windowMs, rows, window, full, baseline, signals, verdict, estimate, foreground, marks, stored, comparison)
             .also { cached = Triple(key, nowMs, it) }
     }
 }

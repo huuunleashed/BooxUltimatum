@@ -4,7 +4,7 @@
 
 **A suite of apps for the Boox Note Air6 C that needs no root: BooxUltimatum, with a home screen, a sleep screen designer, a battery doctor and reversible tweaks, and Nib, a drawing app that uses Boox's instant pen preview.**
 
-![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue) ![Status: public preview 0.12.0](https://img.shields.io/badge/status-public%20preview%200.12.0-orange) ![Android 11+](https://img.shields.io/badge/Android-11%2B-3ddc84) ![Tested on a Note Air6 C, firmware 4.3.1](https://img.shields.io/badge/tested%20on-Note%20Air6%20C%20%C2%B7%20FW%204.3.1-black)
+![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue) ![Status: public preview 0.13.0](https://img.shields.io/badge/status-public%20preview%200.13.0-orange) ![Android 11+](https://img.shields.io/badge/Android-11%2B-3ddc84) ![Tested on a Note Air6 C, firmware 4.3.1](https://img.shields.io/badge/tested%20on-Note%20Air6%20C%20%C2%B7%20FW%204.3.1-black)
 
 [**Website and technical guide**](https://huuunleashed.github.io/BooxUltimatum/) · [Tablets](DEVICES.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Report a bug or a finding](https://github.com/huuunleashed/BooxUltimatum/issues/new/choose)
 
@@ -18,7 +18,7 @@ The Note Air6 C is a good tablet with two common complaints. Independent reviews
 
 Nothing is flashed, and the bootloader stays locked. BooxUltimatum is one APK (an Android app file), and the apps that build on it, starting with Nib, install and uninstall on their own. Some features need more than the app alone. [How much access it needs](#how-much-access-it-needs) explains the levels: nothing at all, one-time permissions you grant from a computer with `adb` (Android's debugging tool), and Shizuku, a free helper app.
 
-> **Status: public preview (0.12.0).** BooxUltimatum runs daily on the maintainer's Note Air6 C (firmware 4.3.1, Android 16). Owners of six other Boox tablets have reported parts of it working, and [`DEVICES.md`](DEVICES.md) says what works on which tablet. Download it from [Releases](https://github.com/huuunleashed/BooxUltimatum/releases), and please report how it behaves on your tablet. From 0.5 on, BooxUltimatum can update itself and help you file a report from its Device page.
+> **Status: public preview (0.13.0).** BooxUltimatum runs daily on the maintainer's Note Air6 C (firmware 4.3.1, Android 16). Owners of six other Boox tablets have reported parts of it working, and [`DEVICES.md`](DEVICES.md) says what works on which tablet. Download it from [Releases](https://github.com/huuunleashed/BooxUltimatum/releases), and please report how it behaves on your tablet. From 0.5 on, BooxUltimatum can update itself and help you file a report from its Device page.
 
 ## What it does
 
@@ -101,7 +101,15 @@ The drawing app isn't modified in any way, and Instant ink needs no root. It nee
   <img src="docs/screenshots/battery.png" width="300" alt="Battery, Today: the verdict, its findings, the charge, time left and the 24-hour strip">
 </p>
 
+<p align="center">
+  <img src="docs/screenshots/battery-history.png" width="300" alt="History compares the last 7 days with the previous 7 days for use and sleep">
+  &nbsp;
+  <img src="docs/screenshots/battery-health.png" width="300" alt="Health shows the capacities Android reports alongside estimates from the charge counter">
+</p>
+
 - **Today** says whether the battery is OK. It gives a verdict (Normal, Watch, Problem, or Not enough data yet), the findings behind it with their numbers and never a guessed cause, the charge, and how long it should last at your usual use, with its range and what it rests on. A 24-hour strip shows the day, with a written list of what happened as its text version.
+- **Compare battery drain** in History shows how much charge you used per hour in two consecutive periods. It separates time in use from sleep. Tap *Copy figures* to share the numbers without app names, dates or notes.
+- **Health** shows the full charge and design capacity when Android reports them. These readings can differ from what BooxUltimatum estimates from the log.
 - **History, Causes and Health** cover windows of 24 hours to 30 days. They show the standby draw (the battery used while the tablet sleeps) day by day, discharge sessions, and marks that show whether a change helped, or say it can't be told apart from a normal day. They also show what used the battery by state and by app, what kept the tablet awake, the battery's learned capacity and condition, and a battery report you can share. The by-app figures need usage access. Wake locks (requests from apps to keep the tablet awake) and wakeups are recorded only with `adb` grants or Shizuku.
 - **Battery log:** BooxUltimatum records every screen, plug and level change, with the display's state and the app in front, without ever waking the tablet. It also notices when the display stays on while the tablet sleeps. You can export or share the log from History.
 - **A morning report, and a way to switch off a display that stays on:** the morning report is a quiet notification after a night asleep. It is on by default, with a switch on Today. The experimental safeguard, *Switch off a display that stays on*, is on unless you turn it off. It starts two minutes after the display stays on while the tablet sleeps. It tries five steps in turn: ask the Boox sleep screen to refresh, tell it the display is on, lock the screen, wake and lock the tablet, and, with Shizuku, press the wake and sleep buttons. It tries again at 5, 10, 20 and 40 minutes and then hourly, until the display is off. None of the steps has been seen to work yet. Each try is logged with its result.
@@ -176,7 +184,7 @@ Firmware 4.3 hides the Wireless debugging switch from Developer options, and the
 
 ## Install
 
-**From a release:** download `BooxUltimatum-0.12.0.apk` from this repository's [Releases](https://github.com/huuunleashed/BooxUltimatum/releases) page, allow your browser or file manager to install apps, and open it. The Access page shows what each level unlocks and the exact commands for it. Releases are signed with the project's own key, so later releases update it in place. BooxUltimatum's Suite page installs Nib for you. You can also download `Nib-0.5.0.apk` from the same page, where Nib's releases are tagged `nib-v…`.
+**From a release:** download `BooxUltimatum-0.13.0.apk` from this repository's [Releases](https://github.com/huuunleashed/BooxUltimatum/releases) page, allow your browser or file manager to install apps, and open it. The Access page shows what each level unlocks and the exact commands for it. Releases are signed with the project's own key, so later releases update it in place. BooxUltimatum's Suite page installs Nib for you. You can also download `Nib-0.6.2.apk` from the same page, where Nib's releases are tagged `nib-v…`.
 
 **If the app won't open after you install it,** Boox's *Freeze new apps* has frozen it. Turn it back on in Android Settings › Apps › BooxUltimatum with *Enable*, and turn off its switch on Boox Settings › App Freeze. Turning *Freeze new apps* off there stops it happening to the next app you install, Nib included.
 
@@ -232,7 +240,7 @@ The Vietnamese was written with an assistant and checked against the English by 
   - Marker and highlighter previews are in solid colour, covering what's under the stroke until you lift the pen, because the display drops translucent colours. Blue looks grey in the preview on a Note Air6 C. Settings › Display offers a see-through grey instead.
   - Nib's Diagnostics page asks what the display shows and records your answers in Nib's log. Sending them from another tablet helps most.
 - **One signing key for the whole suite.** Every suite app declares the same signature permission, which only apps signed with the same key can hold. So a development build, signed differently, can't be installed next to a release of another suite app. Install both from Releases, or both from the same build.
-- **One tablet checked, a few reported.** Everything is verified on a Note Air6 C. The feature checks were made on firmware 4.3, and the tablet has run 4.3.1 since November 2026, where the interfaces the suite uses still answer as before. Owners have reported parts of it working on a Note Air4 C, a Go 10.3, a Go 10.3 Gen II Lumi, a Note Air 2 Plus, a NoteX3 Pro and a Tab Mini C, and [`DEVICES.md`](DEVICES.md) lists what each report covers. Results from other Boox models, and on features nobody has tried yet, are the most welcome contribution. Use the *Device finding* issue form.
+- **One tablet checked, a few reported.** Everything is verified on a Note Air6 C. The original feature checks used firmware 4.3. The tablet has run 4.3.1 since November 2026. Owners have reported parts of it working on a Note Air4 C, a Go 10.3, a Go 10.3 Gen II Lumi, a Note Air 2 Plus, a NoteX3 Pro and a Tab Mini C, and [`DEVICES.md`](DEVICES.md) lists what each report covers. Results from other Boox models, and on features nobody has tried yet, are the most welcome contribution. Use the *Device finding* issue form.
 - **Unofficial interfaces.** BooxUltimatum relies on parts of the Boox firmware that Boox hasn't promised to keep. The sleep screen and power-off screen broadcast and the pen path appear in Onyx's own SDK, and the tablet font switch is used by Boox's own apps. None of them is a stable, documented public API (a published interface for app developers). Instant ink also uses the pen path in a way the SDK doesn't offer, on behalf of another app, through the firmware's display calls. A firmware update can change any of these without notice. When something stops working, BooxUltimatum says so rather than guessing.
 - **Instant ink is experimental:**
   - The preview is Boox's own black pen, so a coloured brush or the eraser shows only once the app's stroke takes over. The firmware holds the app's own drawing while the pen touches, so the two can't be shown together.
@@ -357,6 +365,8 @@ No dates are promised. This is a spare-time project, and each release ships when
   - A Language row in BooxUltimatum and in Nib, the tablet's language by default and the app's own choice kept for each app, and the app's languages listed in Android's own App languages screen on Android 13 and later.
   - A Simplified Chinese and a Vietnamese translation of the whole suite: the hub, Nib, the shared kit and the updater.
   - A check that keeps a translation honest: every string present, the values in a string unchanged, and the plural forms the language has.
+- **0.13.0, compare battery drain and see the capacities Android reports (released 2026-12-27)**
+- **Nib 0.6.2, safer handling of shared pen settings (released 2026-12-27)**
 - **Nib 0.6.1, a light stroke previews as light as it draws (released 2026-11-01)**
 - **Nib 0.6.0, lines that follow the pen (released 2026-11-01)**
 - **Nib 0.5.0, Nib in more languages (released 2026-10-19)**

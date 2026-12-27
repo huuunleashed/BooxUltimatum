@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="bhi_compare">So sánh mức hao pin</string>
+    <string name="bhi_previous">%1$s trước đó</string>
+    <string name="bhi_recent">%1$s gần nhất</string>
+    <string name="bhi_copy">Sao chép số liệu</string>
+    <string name="bhi_copied">Đã sao chép</string>
+    <string name="bhi_compare_note">Mỗi mức ước tính phần trăm pin hao mỗi giờ khi không cắm sạc. Dấu gạch ngang nghĩa là nhật ký ghi được chưa đầy một giờ. Thời gian ngủ tính cả lúc màn hình vẫn bật khi máy tính bảng ngủ.</string>
     <!-- History: the window's totals, the standby trend, the days and the discharge sessions. Counts use plurals. -->
     <string name="bhi_question">Thế nào rồi? Thay đổi có ích không?</string>
     <string name="bhi_read_window">Đọc lúc %1$s · cửa sổ %2$s</string>

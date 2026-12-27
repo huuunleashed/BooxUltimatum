@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="bh_reported_full">Dung lượng sạc đầy theo Android</string>
+    <string name="bh_design">Dung lượng thiết kế</string>
+    <string name="bh_reported_note">Dung lượng sạc đầy có thể thay đổi và cao hơn dung lượng thiết kế. Chỉ các số đo này chưa đủ để biết pin đã chai bao nhiêu.</string>
     <string name="bh_plate_capacity">Dung lượng</string>
     <string name="bh_capacity_explain">Lượng điện mà pin chứa được, tính ra từ bộ đếm sạc và mức sạc ghi trong nhật ký của bạn. Cho tới khi nhật ký có số liệu dùng được, nó hiện là Chưa đủ nhật ký.</string>
     <string name="bh_learned">Dung lượng đã học</string>

@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="bhi_compare">耗电对比</string>
+    <string name="bhi_previous">此前 %1$s</string>
+    <string name="bhi_recent">最近 %1$s</string>
+    <string name="bhi_copy">复制数据</string>
+    <string name="bhi_copied">已复制</string>
+    <string name="bhi_compare_note">数值为未接电源时每小时消耗的电量占满电的估计百分比。横线表示记录不足一小时。睡眠时间包括平板睡眠时显示屏仍亮着的时段。</string>
     <string name="bhi_question">情况如何？这次改动有帮助吗？</string>
     <string name="bhi_read_window">读取于 %1$s · 窗口 %2$s</string>
     <string name="bhi_window_label">时间窗口</string>

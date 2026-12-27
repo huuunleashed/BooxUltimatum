@@ -36,19 +36,21 @@ The same table is on the website, at [huuunleashed.github.io/BooxUltimatum/#tabl
 | Instant ink in other apps | T0 | ● <sup>15</sup> |  |  | ◐ <sup>16</sup> | ◐ <sup>16</sup> | ◐ <sup>17</sup> | ◐ <sup>18</sup> | – |
 | **Nib** |  |  |  |  |  |  |  |  |  |
 | Nib draws, saves and exports | T0 | ● |  |  |  |  |  | ◔ <sup>19</sup> | ● <sup>20</sup> |
-| Nib's instant preview | T0 | ● |  |  |  |  |  | ◐ <sup>21</sup> | – |
+| Nib's instant preview | T0 | ● <sup>21</sup> |  |  |  |  |  | ◐ <sup>22</sup> | – |
 | **Battery** |  |  |  |  |  |  |  |  |  |
-| Battery log and Today | T0 | ● |  |  |  |  |  |  | ● <sup>22</sup> |
+| Battery log and Today | T0 | ● |  |  |  |  |  |  | ● <sup>23</sup> |
+| Compare battery drain | T0 | ● <sup>24</sup> |  |  |  |  |  |  |  |
+| Full charge and design capacity | T0 | ● <sup>25</sup> |  |  |  |  |  |  |  |
 | What kept the tablet awake | T1 | ● |  |  |  |  |  |  |  |
-| A note when Android restarts by itself | T1 | ● <sup>23</sup> |  |  |  |  |  |  |  |
-| Safeguards for a display that stays on | T0 | ○ <sup>24</sup> |  |  |  |  |  |  |  |
+| A note when Android restarts by itself | T1 | ● <sup>26</sup> |  |  |  |  |  |  |  |
+| Safeguards for a display that stays on | T0 | ○ <sup>27</sup> |  |  |  |  |  |  |  |
 | **Tweaks and fonts** |  |  |  |  |  |  |  |  |  |
 | Tweaks with the adb grants | T1 | ● |  |  |  |  |  |  |  |
-| Tweaks with Shizuku | T2 | ● | ◐ <sup>25</sup> | ◐ <sup>25</sup> |  |  |  |  |  |
+| Tweaks with Shizuku | T2 | ● | ◐ <sup>28</sup> | ◐ <sup>28</sup> |  |  |  |  |  |
 | The tablet font | T0 | ● |  |  |  |  |  |  |  |
 | Status bar icons shown or hidden | T1 | ● |  |  |  |  |  |  |  |
 | Google Fonts browser | T0 | ● |  |  |  |  |  |  |  |
-| *Seen working* |  | 21 of 23 | 3 of 23 | 2 of 23 | 3 of 23 | 2 of 23 | 3 of 23 | 5 of 23 | 5 of 23 |
+| *Seen working* |  | 23 of 25 | 3 of 25 | 2 of 25 | 3 of 25 | 2 of 25 | 3 of 25 | 5 of 25 | 5 of 25 |
 
 ### Notes
 
@@ -72,15 +74,18 @@ The same table is on the website, at [huuunleashed.github.io/BooxUltimatum/#tabl
 18. In Sketchbook, through the direct display route and without Shizuku. The display refuses one optional pen call, which the app logs once and carries on (issue #7).
 19. Drew with a real pen; saving and exporting a drawing are not tried yet (issue #7).
 20. Without the display's preview: Nib draws every stroke itself.
-21. With a real pen on Nib 0.6.1: the preview followed the pen, and the stroke landed after the pause (issue #7).
-22. With a battery log copied from a Note Air6 C.
-23. Android 16 asks for one more grant, READ_DROPBOX_DATA, to read where a restart is recorded.
-24. Switch off a display that stays on, and Refresh the sleep screen while asleep, are on by default since 0.10.1. Neither has been seen to work yet.
-25. Through Shizuku's direct route. Shizuku's helper service never starts on this tablet, and since 0.9.0 commands don't need it (issue #4).
+21. Drawing was checked on 4.3. On 4.3.1, Nib 0.6.2 restored the original fountain pen settings after leaving Diagnostics. Drawing was not repeated.
+22. With a real pen on Nib 0.6.1: the preview followed the pen, and the stroke landed after the pause (issue #7).
+23. With a battery log copied from a Note Air6 C.
+24. All four periods checked on firmware 4.3.1. The 30-day choice survived a turn of the tablet.
+25. Both readings matched Android’s battery broadcast on firmware 4.3.1. Other firmware may omit either reading.
+26. Android 16 asks for one more grant, READ_DROPBOX_DATA, to read where a restart is recorded.
+27. Switch off a display that stays on, and Refresh the sleep screen while asleep, are on by default since 0.10.1. Neither has been seen to work yet.
+28. Through Shizuku's direct route. Shizuku's helper service never starts on this tablet, and since 0.9.0 commands don't need it (issue #4).
 
 ### Where each column comes from
 
-- **Note Air6 C:** The maintainer's tablet, on firmware `4.3.1-rel_10162` (Android 16). Every check is recorded in [`knowledge/experiments.md`](knowledge/experiments.md). Its feature checks were made on `4.3-rel_0817`; since the tablet moved to 4.3.1 on 2026-11-01 the interfaces the suite depends on have been re-probed there and still answer.
+- **Note Air6 C:** The maintainer's tablet, on firmware `4.3.1-rel_10162` (Android 16). Every check is recorded in [`knowledge/experiments.md`](knowledge/experiments.md). The original checks used `4.3-rel_0817`. The battery comparison, capacity readings and restoration of Nib’s fountain pen settings were checked on 4.3.1.
 - **Note Air4 C:** Its owner's reports in [issue #4](https://github.com/huuunleashed/BooxUltimatum/issues/4) (Shizuku tweaks, on 0.11.0) and [issue #5](https://github.com/huuunleashed/BooxUltimatum/issues/5) (the sleep screen).
 - **Go 10.3:** Its owner's reports in [issue #4](https://github.com/huuunleashed/BooxUltimatum/issues/4) (Shizuku tweaks, on 0.9.1), with *Test Shizuku* results from two Shizuku builds.
 - **Go 10.3 Gen II Lumi:** Its owner's reports in [issue #2](https://github.com/huuunleashed/BooxUltimatum/issues/2) (Instant ink) and [issue #3](https://github.com/huuunleashed/BooxUltimatum/issues/3) (the home screen), and in the [r/Onyx_Boox thread](https://www.reddit.com/r/Onyx_Boox/comments/1wqqsfz/) linked from them.

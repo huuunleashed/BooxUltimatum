@@ -13,7 +13,11 @@ class InkGuardTest {
         override fun notifyAppDied(pid: Int) { done += "died $pid" }
         override fun clearFastMode() { done += "fast" }
         override fun restoreTouch() { done += "touch" }
-        override fun restoreParams(style: Int, params: FloatArray) { done += "params $style ${params.joinToString(",")}" }
+        var writable = true
+        override fun restoreParams(style: Int, params: FloatArray): Boolean {
+            done += "params $style ${params.joinToString(",")}"
+            return writable
+        }
     }
 
     @Test fun aRecordFromAnEndedProcessIsUndoneInFull() {
@@ -52,6 +56,21 @@ class InkGuardTest {
         assertEquals(listOf(1f, 3f), g.changedParams()[4]?.toList(), "the first original is kept")
         g.sessionClosed(); g.paramsRestored(4)
         assertFalse(f.exists(), "all undone, file gone")
+    }
+
+    @Test fun refusedRecoveryKeepsOnlyIntactOriginalsOnDisk() {
+        val f = java.io.File.createTempFile("ink-guard-", ".txt")
+        try {
+            f.writeText("pid=4242\nparams=1:0.3,0.6\nparams=2:1,bad\nparams=4:NaN\nparams=5:")
+            val undo = Recorder().apply { writable = false }
+            InkGuard(undo).attach(f)
+            assertEquals(listOf("params 1 0.3,0.6"), undo.done)
+            val pending = InkGuard.Record.parse(f.readText())!!
+            assertEquals(setOf(1), pending.params.keys)
+            assertEquals(listOf(0.3f, 0.6f), pending.params[1]?.toList())
+        } finally {
+            f.delete()
+        }
     }
 
     @Test fun attachingUndoesAStaleRecordFirst() {

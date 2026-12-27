@@ -18,7 +18,12 @@ class FakeInkDisplay(var routable: Boolean = true) : InkDisplay {
     override fun setExclude(rects: IntArray): Boolean { calls += "exclude ${rects.joinToString(",").ifEmpty { "none" }}"; return true }
     override fun setStroke(style: Int, widthPx: Float, argb: Int) { calls += "stroke $style $widthPx ${Integer.toHexString(argb)}" }
     override fun strokeParameters(style: Int) = params[style]?.copyOf().also { calls += "get params $style" }
-    override fun setStrokeParameters(style: Int, params: FloatArray): Boolean { calls += "params $style ${params.joinToString(",")}"; this.params[style] = params.copyOf(); return true }
+    var writable = true
+    override fun setStrokeParameters(style: Int, params: FloatArray): Boolean {
+        calls += "params $style ${params.joinToString(",")}"
+        if (writable) this.params[style] = params.copyOf()
+        return writable
+    }
     override fun setEraserPreview(on: Boolean, style: Int): Boolean { calls += "eraser $on $style"; return true }
     override fun setBrushPreview(on: Boolean): Boolean { calls += "brush $on"; return true }
     override fun setPenButtons(rect: IntArray, buttons: List<Epd.ButtonStroke>): Boolean {

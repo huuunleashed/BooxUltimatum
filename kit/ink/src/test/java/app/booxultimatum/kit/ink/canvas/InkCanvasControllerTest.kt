@@ -19,7 +19,7 @@ class InkCanvasControllerTest {
         override fun notifyAppDied(pid: Int) = Unit
         override fun clearFastMode() = Unit
         override fun restoreTouch() = Unit
-        override fun restoreParams(style: Int, params: FloatArray) = Unit
+        override fun restoreParams(style: Int, params: FloatArray) = true
     })
     private val released = mutableListOf<Pair<String, Int>>()
     private val host = RecordingHost()
