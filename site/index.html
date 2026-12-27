@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BooxUltimatum: open-source suite for e-ink Android tablets</title>
-<meta name="description" content="Open-source suite for e-ink Android tablets, tuned for the Boox Note Air: a calm home screen, live sleep screens, instant pen ink, a battery log and reversible tweaks, plus Nib, a drawing app. No root.">
+<title>BooxUltimatum · Home, sleep and drawing on Boox</title>
+<meta name="description" content="An open-source home screen, sleep screen designer, battery log and drawing app for Boox tablets. No root required.">
 <link rel="canonical" href="https://huuunleashed.github.io/BooxUltimatum/">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
@@ -12,18 +12,18 @@
 <link rel="apple-touch-icon" href="brand/icon-512.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="BooxUltimatum">
-<meta property="og:title" content="BooxUltimatum for e-ink tablets">
-<meta property="og:description" content="Open-source suite for e-ink Android tablets: a calm home screen, live sleep screens, instant pen ink, a battery log, reversible tweaks, and Nib for drawing. No root.">
+<meta property="og:title" content="BooxUltimatum · Home, sleep and drawing on Boox">
+<meta property="og:description" content="An open-source home screen, sleep screen designer, battery log and drawing app for Boox tablets. No root required.">
 <meta property="og:url" content="https://huuunleashed.github.io/BooxUltimatum/">
-<meta property="og:image" content="https://huuunleashed.github.io/BooxUltimatum/screenshots/home-landscape.png">
-<meta property="og:image:width" content="1000">
-<meta property="og:image:height" content="750">
-<meta property="og:image:alt" content="The BooxUltimatum home screen in landscape on a Note Air6 C: a clock and Library widget on the left, apps on the right.">
+<meta property="og:image" content="https://huuunleashed.github.io/BooxUltimatum/screenshots/home.png">
+<meta property="og:image:width" content="620">
+<meta property="og:image:height" content="365">
+<meta property="og:image:alt" content="A Plan page on BooxUltimatum home with four compact widgets and a row of apps.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="BooxUltimatum for e-ink tablets">
-<meta name="twitter:description" content="Home screen, sleep screens, instant pen ink, battery log and reversible tweaks for e-ink tablets. No root.">
-<meta name="twitter:image" content="https://huuunleashed.github.io/BooxUltimatum/screenshots/home-landscape.png">
-<meta name="twitter:image:alt" content="The BooxUltimatum home screen in landscape on a Note Air6 C.">
+<meta name="twitter:title" content="BooxUltimatum · Home, sleep and drawing on Boox">
+<meta name="twitter:description" content="An open-source home screen, sleep screen designer, battery log and drawing app for Boox tablets. No root required.">
+<meta name="twitter:image" content="https://huuunleashed.github.io/BooxUltimatum/screenshots/home.png">
+<meta name="twitter:image:alt" content="The Plan page on a Note Air6 C.">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -37,11 +37,11 @@
   </a>
   <nav aria-label="Main">
     <ul class="nav">
-      <li><a href="docs.html">How it works</a></li>
+      <li><a href="docs.html">Guides</a></li>
       <li><a href="#tablets">Tablets</a></li>
-      <li class="opt"><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/knowledge/experiments.md">Evidence</a></li>
       <li class="opt"><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/CHANGELOG.md">Changelog</a></li>
-      <li><a class="key small" href="https://github.com/huuunleashed/BooxUltimatum">GitHub</a></li>
+      <li class="opt"><a href="https://github.com/huuunleashed/BooxUltimatum">GitHub</a></li>
+      <li><a class="key small" href="#get">Install</a></li>
     </ul>
   </nav>
 </header>
@@ -51,210 +51,167 @@
   <div class="wrap hero">
     <div>
       <h1>BooxUltimatum</h1>
-      <p class="lead">BooxUltimatum is an open-source suite of apps for e-ink Android tablets, tuned for the Boox Note Air. It gives you a calm home screen, sleep screens that stay current, Instant ink in other apps, a battery doctor and reversible tweaks. Nib, a separate drawing app, uses Boox's instant pen preview. None of it needs root.</p>
+      <p class="lead">Make a home page for each part of your day. Get back to your book or notebook with one tap.</p>
       <div class="keys">
-        <a class="key solid" href="https://github.com/huuunleashed/BooxUltimatum">Source on GitHub</a>
-        <a class="key" href="docs.html">How it works</a>
+        <a class="key solid" href="https://github.com/huuunleashed/BooxUltimatum/releases/tag/v0.14.0">Get 0.14.0</a>
+        <a class="key" href="docs.html">Picture guides</a>
       </div>
-      <p class="status-line"><span class="lamp" aria-hidden="true"></span><span><strong>BooxUltimatum 0.14.0 is out.</strong> The maintainer uses it every day on a Note Air6 C with firmware 4.3.1. Owners of six other Boox tablets have reported parts of it working: <a href="#tablets">see which</a>. <a href="https://github.com/huuunleashed/BooxUltimatum/releases">Download the APK</a>, and BooxUltimatum updates itself.</span></p>
+      <p class="status-line"><span class="lamp" aria-hidden="true"></span><span>Public preview · Android 11 or later · No root required<br>Tested on a Note Air6 C. <a href="#tablets">Check your tablet</a>.</span></p>
     </div>
     <figure>
-      <div class="panel">
-        <img src="screenshots/home-landscape.png" width="1000" height="750" alt="The BooxUltimatum home screen in landscape: the time and date across the top with Wi-Fi, Bluetooth and battery, a clock dial and a Library widget on the left above a Boox shelf with Library, Notes, Storage and Boox settings buttons, and two rows of apps on the right.">
-      </div>
-      <figcaption><b>Fig. 1</b>The home screen in landscape, on a Note Air6&nbsp;C. Library covers are pixelated.</figcaption>
-    </figure>
+          <a class="panel shot" href="screenshots/home.png"><img src="screenshots/home.png" width="620" height="365" fetchpriority="high" alt="A page called Plan with a week, focus timer, battery, daily habit and seven apps."></a>
+          <figcaption><b>Plan</b> An example page made on the tablet. Open any screenshot at full size.</figcaption>
+        </figure>
   </div>
-
-  <section class="wrap" aria-labelledby="access-title">
-    <div class="scale-head">
-      <h2 id="access-title">How much access it needs</h2>
-      <p>Every feature asks for the least access it needs. The more ink a level has on the scale, the more it can reach. BooxUltimatum stays useful without the higher levels.</p>
-    </div>
-    <ol class="tiers">
-      <li class="tier t0">
-        <div class="band" aria-hidden="true"></div>
-        <h3><span class="id">T0</span> Just the app</h3>
-        <p>The home screen, the sleep and power-off screens, Instant ink, battery measurement, the tablet font, Settings (a searchable list of shortcuts to Android and Boox settings), Logs, and Nib, the drawing app. A few, such as Instant ink, need a switch you allow on the tablet itself.</p>
-        <p class="lamp-note"><span class="lamp" aria-hidden="true"></span>Useful from the first open</p>
-      </li>
-      <li class="tier t1">
-        <div class="band" aria-hidden="true"></div>
-        <h3><span class="id">T1</span> adb grants</h3>
-        <p>Four permissions you grant once from a computer with adb, Android's debugging tool, over USB, and a fifth on Android 16. They stay in place after a restart. They add battery statistics inside the app, such as what kept the tablet awake, status bar icons shown or hidden across the tablet, and the tweaks that change Android settings. The fifth lets BooxUltimatum notice when Android restarts by itself.</p>
-      </li>
-      <li class="tier t2">
-        <div class="band" aria-hidden="true"></div>
-        <h3><span class="id">T2</span> Shizuku</h3>
-        <p>Shizuku is a free app that runs a small helper with the same rights as <code>adb</code>. Once it runs, BooxUltimatum needs no computer. It stops when the tablet restarts, and on firmware 4.3 starting it again needs a computer. It adds most tweaks, one-tap background fixes, opening the apps Boox froze from the home screen, and the Wi-Fi network name in the home screen's header.</p>
-      </li>
-      <li class="tier t3">
-        <div class="band" aria-hidden="true"></div>
-        <h3><span class="id">T3</span> Root</h3>
-        <p><strong>Not needed.</strong> BooxUltimatum works without root and doesn't ask for it. The Note Air6 C it was developed on has a locked bootloader.</p>
-      </li>
-    </ol>
-    <p class="after-scale"><a class="more" href="docs.html#access">Why no root, and what each tier can reach</a></p>
-  </section>
-
-  <section class="wrap block" aria-labelledby="why-title">
-    <div class="engraved"><h2 id="why-title">Why it exists</h2></div>
-    <div class="why">
-      <div class="statement">
-        <p>The Note Air6&nbsp;C is a lovely tablet with a frustrating side. Independent reviews such as <a href="https://ewritable.net/brands/boox/tablets/boox-note-air6-c/">eWritable's</a> praise the screen and the pen. They also point at the two things owners complain about: battery life, and software that scatters useful settings across a dozen places.</p>
-        <p>BooxUltimatum is one owner's attempt to fix that from the inside. BooxUltimatum itself is one APK, and the apps that build on it, starting with Nib, install on their own. Nothing is flashed, and the bootloader stays locked.</p>
-      </div>
-      <dl class="readings" aria-label="What it has been verified on">
-        <div><dt>Verified on</dt><dd>Boox Note Air6 C<span>One tablet, the maintainer's</span></dd></div>
-        <div><dt>Firmware</dt><dd>4.3.1, Android 16<span><code>4.3.1-rel_10162</code>, built 2026-10-16</span></dd></div>
-        <div><dt>Other models</dt><dd>Reported by their owners<span>Instant ink on a Go 10.3 Lumi, a Note Air 2 Plus, a NoteX3 Pro and a Tab Mini C. Shizuku tweaks on a Go 10.3 and a Note Air4 C. <a href="#tablets">The table of tablets</a> has the rest.</span></dd></div>
-        <div><dt>Bootloader</dt><dd>Locked, and it stays locked</dd></div>
-        <div><dt>Status</dt><dd>0.14.0 and Nib 0.6.2<span>Both released 2026-12-27. Each app has its own language: the tablet's by default, with Simplified Chinese and Vietnamese to choose from.</span></dd></div>
-        <div><dt>License</dt><dd>GPL-3.0-or-later</dd></div>
-      </dl>
-      <ul class="principles">
-        <li><h3>Written down</h3><p>Every fact about the tablet that it relies on has its test recorded in the evidence log.</p></li>
-        <li><h3>Explained</h3><p>Plain words for what a change does, and the access it needs to do it.</p></li>
-        <li><h3>Undoable</h3><p>Every change records what it replaced, and <em>Undo</em> puts it back.</p></li>
-        <li><h3>In your language</h3><p>The app follows the tablet’s language, and you can choose another one for it. Simplified Chinese and Vietnamese today.</p></li>
-      </ul>
-    </div>
-  </section>
 
   <section class="wrap block" aria-labelledby="does-title">
     <div class="engraved">
-      <h2 id="does-title">What it does</h2>
-      <a class="key small" href="docs.html">How each part works</a>
+      <h2 id="does-title">On your tablet</h2>
+      <a class="key small" href="docs.html#start">Start here</a>
     </div>
 
     <article class="feature" aria-labelledby="f-home">
       <div class="text">
-        <h3 id="f-home">A home screen made for e-ink</h3>
-        <p>BooxUltimatum home is a calm, paper-white home app. It needs no special access, and Android asks you to confirm before it becomes your home app. An earlier build on a Note Air6 C used about a third of the Boox home's memory and no CPU when idle.</p>
-        <p>Start with pages for Reading, Study, Work and Drawing. An upgrade keeps your earlier layout on Home. Give each page its own name, icon, apps and compact widgets. Continue reading follows the last local book NeoReader saved or stays on one book you choose. It can show a local cover beside the title and progress. Some tablets need Shizuku to read the cover. Continue writing reopens your last notebook in Boox Notes. Choose whether to show its name and preview. To-do and Sketchpad keep your lists and sketches on the tablet.</p>
-        <ul class="ticks">
-          <li><b>Widgets:</b> clock, month, agenda, weather, battery, next alarm, a note, a Boox shelf (Library, Notes and Storage), and any app's widget, including Boox's own.</li>
-          <li><b>Apps:</b> paged grids you turn with a swipe, folders, and icon shapes that remove the frame Boox draws into its own icons. Apps that Boox froze stay visible, dimmed with a frozen tag, instead of vanishing. With Shizuku, tapping one unfreezes and opens it. BooxUltimatum freezes it again about a minute after you return to the home screen, or when the tablet locks. Without Shizuku, turn the app on in Boox's App Freeze page first.</li>
-          <li><b>All apps</b> also lists the Boox functions that have no app icon of their own, such as Notes, Library, Storage, Shop and Boox settings.</li>
-          <li><b>Go back to Boox</b> is one tap away, and BooxUltimatum records the Boox home before you first switch.</li>
-        </ul>
-        <a class="more" href="docs.html#home">The resource budget, measured</a>
+        <h3 id="f-home">Set up a page</h3>
+        <p>Start with Reading, Study, Work and Drawing. Tap the pencil to add a page, choose an icon and pin a group of apps. Widgets can sit beside the apps when you turn the tablet sideways. Your previous layout stays on Home when you upgrade.</p>
+        <a class="more" href="docs.html#home">Arrange your home screen →</a>
       </div>
-      <div class="figures">
+      <div class="figures stacked">
         <figure>
-          <div class="panel"><img src="screenshots/home.png" width="620" height="827" loading="lazy" decoding="async" alt="Home in portrait: clock, Library and Boox shelf widgets, then a grid of apps."></div>
-          <figcaption><b>Fig. 2</b>Home, portrait.</figcaption>
+          <a class="panel shot" href="screenshots/home-icon.png"><img src="screenshots/home-icon.png" width="620" height="236" loading="lazy" decoding="async" alt="The name Plan and the star icon in Add page"></a>
+          <figcaption><b>1</b> Give the page a name and an icon.</figcaption>
         </figure>
         <figure>
-          <div class="panel"><img src="screenshots/all-apps.png" width="620" height="827" loading="lazy" decoding="async" alt="All apps as a two-column list sorted A to Z."></div>
-          <figcaption><b>Fig. 3</b>All apps, sorted A to Z.</figcaption>
+          <a class="panel shot" href="screenshots/home-landscape.png"><img src="screenshots/home-landscape.png" width="1000" height="341" loading="lazy" decoding="async" alt="Four widgets on the left with pinned apps to the right"></a>
+          <figcaption><b>2</b> Choose apps and add widgets. Check the layout in landscape.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="feature" aria-labelledby="f-resume">
+      <div class="text">
+        <h3 id="f-resume">Resume reading or writing</h3>
+        <p>Continue reading follows a local book in NeoReader. Continue writing follows your last notebook in Boox Notes. Tap the title or picture to open it. The bottom row controls what other people can see on your home screen.</p>
+        <a class="more" href="docs.html#resume">Set up both widgets →</a>
+      </div>
+      <div class="figures ">
+        <figure>
+          <a class="panel shot" href="screenshots/home-reading-progress.png"><img src="screenshots/home-reading-progress.png" width="620" height="157" loading="lazy" decoding="async" alt="A sample book in Continue reading on page 2 of 10"></a>
+          <figcaption><b>Continue reading</b> Follow the last book or keep one here. Some covers need Shizuku.</figcaption>
+        </figure>
+        <figure>
+          <a class="panel shot" href="screenshots/home-continue-writing.png"><img src="screenshots/home-continue-writing.png" width="620" height="220" loading="lazy" decoding="async" alt="Continue writing with the grid preview and page 1 of a two-page test notebook"></a>
+          <figcaption><b>Continue writing</b> Hide the name and preview independently.</figcaption>
         </figure>
       </div>
     </article>
 
     <article class="feature" aria-labelledby="f-sleep">
       <div class="text">
-        <h3 id="f-sleep">Your own sleep screen</h3>
-        <p>Boox gives you six preset screensavers. BooxUltimatum gives you twenty-one faces, which are sleep screen designs. They are set in your tablet font, and each has its own portrait and landscape layout. Twelve of them can keep time while the tablet sleeps.</p>
-        <ul class="ticks">
-          <li><b>Live faces:</b> Dial, Clock, Monitor, Cube (a 3D cube clock), Split-flap, Dashboard, Word clock, Day ring, Timeline, LCD, Sky and Broadsheet. <b>Still faces:</b> Almanac, Year, Instrument, Poster, Under the clock, Photo, Note, Return card and Minimal. Many have options of their own.</li>
-          <li><b>Kept current:</b> Boox reads the picture only as the tablet goes to sleep, so BooxUltimatum redraws it while you use the tablet. Without updates while asleep, a clock face says when you put the tablet down, for example “put down around 4:30&nbsp;PM”.</li>
-          <li><b>Both orientations</b> are kept ready, so turning the tablet never leaves a cropped face.</li>
-          <li><b>While asleep</b> (off until you turn it on): the face can update every 1 to 60 minutes while the tablet sleeps, and it covers the bar Boox draws while charging. It needs an accessibility service that only holds the picture and can't read the screen, plus background use and exact alarms, all allowed on the tablet. The 1-minute step runs only while charging, so on battery the shortest step is 5 minutes. Measured on a Note Air6 C, the 1-minute step cost about 1.6&nbsp;mAh an hour.</li>
-        </ul>
-        <a class="more" href="docs.html#sleep">How the picture reaches the sleep screen</a>
+        <h3 id="f-sleep">Choose what stays on screen</h3>
+        <p>Pick a sleep screen design and check it at full size. A still image records when you put the tablet down. Live updates can keep a clock current while the tablet sleeps. Each refresh wakes it briefly.</p>
+        <a class="more" href="docs.html#sleep">Set a schedule and quiet hours →</a>
       </div>
-      <div class="figures">
+      <div class="figures ">
         <figure>
-          <div class="panel"><img src="screenshots/sleep-studio.png" width="620" height="827" loading="lazy" decoding="async" alt="The Sleep screen studio in portrait: a preview of the face, Apply buttons, the mode and the face picker."></div>
-          <figcaption><b>Fig. 4</b>The sleep screen studio.</figcaption>
+          <a class="panel shot" href="screenshots/sleep-face.png"><img src="screenshots/sleep-face.png" width="620" height="507" loading="lazy" decoding="async" alt="Cube face showing the time and date"></a>
+          <figcaption><b>Preview</b> The Cube clock at full size, cropped to the artwork.</figcaption>
         </figure>
         <figure>
-          <div class="panel"><img src="screenshots/sleep-face.png" width="465" height="620" loading="lazy" decoding="async" alt="A Poster sleep face: the word Saturday set very large, the date, a red bar, a short quote, and a footer reading put down around 6:40 PM and 80 percent, charging."></div>
-          <figcaption><b>Fig. 5</b>The Poster face, as the screen shows it.</figcaption>
+          <a class="panel shot" href="screenshots/sleep-updates.png"><img src="screenshots/sleep-updates.png" width="620" height="301" loading="lazy" decoding="async" alt="Update intervals and quiet hours"></a>
+          <figcaption><b>While asleep</b> Limit updates to charging or pause them overnight.</figcaption>
         </figure>
       </div>
     </article>
 
-    <article class="feature" aria-labelledby="f-ink">
+    <article class="feature" aria-labelledby="f-battery">
       <div class="text">
-        <h3 id="f-ink">Instant ink for other apps <span class="tag">Experimental</span></h3>
-        <p>In Boox Notes, ink appears under the nib in about 10&nbsp;ms. In Sketchbook and most other apps, it trails behind. The display system can draw a stroke straight from the pen. This firmware feature is open to app developers through Onyx's public <a href="https://github.com/onyx-intl/OnyxAndroidDemo/blob/master/doc/Onyx-Pen-SDK.md">pen SDK</a>, and most apps don't use it. BooxUltimatum turns the same feature on from the outside, for the apps you choose.</p>
-        <ul class="ticks">
-          <li>A preview stroke appears at once. After a pause you choose, the app's own brush takes its place. Instant ink keeps a pen session ready, so even the first stroke after unlocking gets the preview. Quick strokes share one preview, as in Boox Notes.</li>
-          <li>The app isn't modified in any way. Instant ink needs no root. It needs only usage access, which you allow on the tablet so BooxUltimatum knows which app is in front. It needs no Shizuku either, unless the display doesn't answer BooxUltimatum directly, and then the Ink page asks you to start it. If Android won't let you allow usage access, the Ink page shows the command to run from a computer. A Quick Settings tile turns Instant ink on and off.</li>
-          <li>Still being tuned: the preview is black only. Checked on a Note Air6 C with a real pen in Sketchbook. Owners report it working on a Go 10.3 Lumi, a Note Air 2 Plus, a NoteX3 Pro and a Tab Mini C. The Ink page shows what it found on your tablet, and has a pen test.</li>
-        </ul>
-        <a class="more" href="docs.html#ink">What the display system is asked to do</a>
+        <h3 id="f-battery">See when the charge went</h3>
+        <p>Start with Today, then compare two periods in History. Separate the time you spent using the tablet from the hours it slept. Health lists the capacity readings Android makes available.</p>
+        <a class="more" href="docs.html#battery">Read the battery charts →</a>
       </div>
-      <div class="figures one">
+      <div class="figures ">
         <figure>
-          <div class="panel"><img src="screenshots/ink.png" width="620" height="827" loading="lazy" decoding="async" alt="The Instant ink page: status, brush, width, swap delay and the list of apps it applies to."></div>
-          <figcaption><b>Fig. 6</b>The Instant ink page: brush, width, swap delay and apps.</figcaption>
+          <a class="panel shot" href="screenshots/battery.png"><img src="screenshots/battery.png" width="620" height="673" loading="lazy" decoding="async" alt="Battery level and the screen and power timeline"></a>
+          <figcaption><b>Today</b> Step through the last day.</figcaption>
+        </figure>
+        <figure>
+          <a class="panel shot" href="screenshots/battery-history.png"><img src="screenshots/battery-history.png" width="620" height="438" loading="lazy" decoding="async" alt="Hourly rates for the previous and last seven days"></a>
+          <figcaption><b>History</b> Compare hourly drain in each state.</figcaption>
         </figure>
       </div>
     </article>
 
     <article class="feature" aria-labelledby="f-nib">
       <div class="text">
-        <h3 id="f-nib">Nib, for drawing <span class="tag">App of its own</span></h3>
-        <p>Nib draws the way Boox Notes writes. The display paints each stroke under the nib at once, and Nib's own rendering takes its place the moment you lift. Nib is a separate app. BooxUltimatum's Suite page installs and updates it, and Nib works without BooxUltimatum, Shizuku or a computer.</p>
-        <ul class="ticks">
-          <li>Pens, pencils, markers, brushes and textured charcoal, each previewed in the closest of the display's own styles, and widths down to a fraction of a millimetre.</li>
-          <li>Unlimited layers, where Boox Notes stops at five. Undo, autosave that survives a crash, and zoom where a stroke is the same stroke at every zoom. The preview matches the result.</li>
-          <li>Tried with a real pen on a Note Air6&nbsp;C: the preview feels clearly faster than in other drawing apps, and it stays off Nib's floating cards. Some of the display's preview styles aren't verified yet, so those brushes preview in the closest style that is.</li>
-        </ul>
-        <a class="more" href="https://github.com/huuunleashed/BooxUltimatum/blob/main/docs/08-nib.md">How Nib is built</a>
+        <h3 id="f-nib">Draw in Nib</h3>
+        <p>Open Nib, choose a page size and start drawing. Control brush width and layer opacity, then export a PNG. Nib installs separately and works on its own.</p>
+        <a class="more" href="docs.html#nib">Make a drawing →</a>
+      </div>
+      <div class="figures stacked">
+        <figure>
+          <a class="panel shot" href="screenshots/nib-size.png"><img src="screenshots/nib-size.png" width="620" height="311" loading="lazy" decoding="async" alt="New drawing in Nib with five page presets and custom dimensions"></a>
+          <figcaption><b>New drawing</b> Choose a preset or set the dimensions yourself.</figcaption>
+        </figure>
       </div>
     </article>
 
-    <article class="feature" aria-labelledby="f-battery">
+    <article class="feature" aria-labelledby="f-ink">
       <div class="text">
-        <h3 id="f-battery">A battery doctor that doesn't drain the battery</h3>
-        <p>BooxUltimatum tells you whether your battery is behaving, shows what used the charge, and keeps a log without ever waking the tablet to write a line. Which app used the charge needs usage access, and wake locks and wakeups need the adb grants or Shizuku.</p>
-        <ul class="ticks">
-          <li><b>Today:</b> Normal, Watch or Problem (or Not enough data yet), with the numbers behind it, the time left at your usual use, and the last 24 hours as a strip. It needs at least an hour of recording to judge, and about a day of unplugged use to estimate the time left.</li>
-          <li><b>Compare battery drain</b> in History shows hourly use and sleep rates side by side for two periods. Copy the figures without sharing app names or notes. Health shows full charge and design capacity when Android reports them.</li>
-          <li><b>Battery log:</b> records every screen, plug and level change, with the display's state and the app in front. You can share a battery report as one zip.</li>
-          <li><b>Alerts and safeguards:</b> a morning report after a night asleep, and a note when Android restarts by itself or the processor stays awake while the tablet sleeps. Two experimental safeguards are on by default: <em>Switch off a display that stays on</em> and <em>Refresh the sleep screen while asleep</em>. Neither has been seen to work yet.</li>
-          <li><b>Found so far,</b> on a Note Air6 C: standby is low, about 15&nbsp;mA over ten days, as long as the display goes to sleep. Screen-on use is where the battery goes. Four times, after Android had restarted by itself, the display stayed on while the tablet slept and drew about 300&nbsp;mA. Restarting the tablet clears that state.</li>
-        </ul>
-        <a class="more" href="docs.html#battery">How the log stays out of the way</a>
+        <h3 id="f-ink">Try a pen preview in another app</h3>
+        <p>Instant ink draws a temporary line under the pen. When you pause, your drawing app replaces it with its own brush and colour. This experimental feature needs usage access. The physical pen check used Sketchbook.</p>
+        <a class="more" href="docs.html#ink">Choose a brush and recover the screen →</a>
       </div>
-      <div class="figures">
+      <div class="figures one">
         <figure>
-          <div class="panel"><img src="screenshots/overview.png" width="620" height="827" loading="lazy" decoding="async" alt="Overview: a tuning-scale battery gauge at 91 percent, charging status, the battery verdict and time left, access level and tweak count."></div>
-          <figcaption><b>Fig. 7</b>Overview.</figcaption>
-        </figure>
-        <figure>
-          <div class="panel"><img src="screenshots/battery.png" width="620" height="827" loading="lazy" decoding="async" alt="Battery: measure drain, past measurements and the battery log."></div>
-          <figcaption><b>Fig. 8</b>Battery.</figcaption>
+          <a class="panel shot" href="screenshots/ink.png"><img src="screenshots/ink.png" width="620" height="747" loading="lazy" decoding="async" alt="Instant ink controls with the pencil chosen"></a>
+          <figcaption><b>Suite → Ink</b> Choose a preview width and the pause before handover.</figcaption>
         </figure>
       </div>
     </article>
 
     <article class="feature" aria-labelledby="f-tweaks">
       <div class="text">
-        <h3 id="f-tweaks">Tweaks you can undo</h3>
-        <p>Nineteen reversible tweaks cover apps, sleep, power, radios, the interface and privacy. Every tweak records what it replaced, so Undo puts it back. Each one shows the access it needs.</p>
-        <ul class="ticks">
-          <li><b>Let your apps keep running.</b> Boox background-restricts every app you install, which is why music stops a minute after you leave the player. This tweak lifts the restriction.</li>
-          <li><b>Let Boox apps sleep</b> takes non-essential Boox apps off the list of apps that Doze never pauses. <b>Turn on Doze</b> turns on Doze, Android's deep sleep, which the firmware turns off (checked on a Note Air6 C). <b>Pause idle Boox apps</b> stops Boox apps such as the store and the shop from running in the background. These three tweaks, and the one above, need Shizuku.</li>
-          <li><b>The whole tablet's font</b>, at a proper weight, from a Google Fonts browser of 1946 families. It works without Shizuku, and Restore previous font undoes it.</li>
-        </ul>
-        <a class="more" href="docs.html#tweaks">The journal, and what each tweak changes</a>
+        <h3 id="f-tweaks">Try one change at a time</h3>
+        <p>See which settings need extra access before you change them. A tweak remembers the previous value so you can undo it. Appearance controls status icons. Fonts lets you try heavier text for e-ink.</p>
+        <a class="more" href="docs.html#tweaks">Apply and undo a tweak →</a>
       </div>
-      <div class="figures">
+      <div class="figures ">
         <figure>
-          <div class="panel"><img src="screenshots/tweaks.png" width="620" height="827" loading="lazy" decoding="async" alt="Tweaks: grouped, reversible changes, each showing its access level."></div>
-          <figcaption><b>Fig. 9</b>Tweaks, with their access level.</figcaption>
+          <a class="panel shot" href="screenshots/tweaks.png"><img src="screenshots/tweaks.png" width="620" height="728" loading="lazy" decoding="async" alt="System tweaks showing Apply and the access each needs"></a>
+          <figcaption><b>Tweaks</b> Check the effect and access first.</figcaption>
         </figure>
         <figure>
-          <div class="panel"><img src="screenshots/fonts.png" width="620" height="827" loading="lazy" decoding="async" alt="Fonts: a Google Fonts browser with Vietnamese previews."></div>
-          <figcaption><b>Fig. 10</b>The fonts browser.</figcaption>
+          <a class="panel shot" href="screenshots/fonts.png"><img src="screenshots/fonts.png" width="620" height="636" loading="lazy" decoding="async" alt="Installed fonts with tabs for installed and Google fonts"></a>
+          <figcaption><b>Fonts</b> See which fonts are in use.</figcaption>
         </figure>
       </div>
     </article>
+  </section>
+
+  <section class="wrap block" id="get" aria-labelledby="get-title">
+    <div class="engraved"><h2 id="get-title">Install the apps</h2><a class="key small" href="https://github.com/huuunleashed/BooxUltimatum/releases">All releases</a></div>
+    <div class="install">
+      <div>
+        <h3>BooxUltimatum 0.14.0</h3>
+        <p>Open the <a href="https://github.com/huuunleashed/BooxUltimatum/releases/tag/v0.14.0">public preview</a>. Under <b>Assets</b>, download <b>BooxUltimatum-0.14.0.apk</b> and open the file on your tablet. You can keep your current home app.</p>
+        <a class="more" href="https://github.com/huuunleashed/BooxUltimatum/blob/main/docs/guides/setup.md">Installation and update help →</a>
+      </div>
+      <div>
+        <h3>Nib 0.6.2</h3>
+        <p>Open <b>Suite → Apps and modules</b> and choose <b>Install</b> beside Nib. For a separate installation, download <b>Nib-0.6.2.apk</b> from <a href="https://github.com/huuunleashed/BooxUltimatum/releases/tag/nib-v0.6.2">Nib’s release page</a>.</p>
+        <a class="more" href="https://github.com/huuunleashed/BooxUltimatum/blob/main/docs/guides/drawing.md">Nib and pen previews →</a>
+      </div>
+    </div>
+  </section>
+  <section class="wrap block" aria-labelledby="access-title">
+    <div class="engraved"><h2 id="access-title">How much access it needs</h2><a class="key small" href="docs.html#access">View the checks</a></div>
+    <div class="tiers">
+      <div class="tier"><h3><span class="id">T0</span> On the tablet</h3><p>Start with the app. Some tools ask for an Android permission, such as calendar access for Agenda.</p></div>
+      <div class="tier"><h3><span class="id">T1</span> Computer setup</h3><p>Optional grants over USB unlock more battery readings and system controls. They survive restarts.</p></div>
+      <div class="tier"><h3><span class="id">T2</span> Shizuku</h3><p>This helper runs some changes with Android shell access. Start it again after a restart.</p></div>
+      <div class="tier"><h3><span class="id">T3</span> Root</h3><p>Neither app asks for root. You can leave the bootloader locked.</p></div>
+    </div>
   </section>
 
   <section class="wrap block" id="tablets" aria-labelledby="tablets-title">
@@ -263,8 +220,8 @@
       <a class="key small" href="https://github.com/huuunleashed/BooxUltimatum/blob/main/DEVICES.md">The table on GitHub</a>
     </div>
     <div class="matrix-head">
-      <p class="matrix-lead">Everything is checked on the maintainer's Note Air6 C. The other columns are what owners of other tablets reported, mostly in GitHub issues. A blank cell means nobody has reported on that feature there yet, not that it fails.</p>
-      <p class="matrix-ask">Have another Boox tablet? <a href="https://github.com/huuunleashed/BooxUltimatum/issues/new/choose">Report what works on it</a>, and it joins the table. A number in a cell leads to its note under the table.</p>
+      <p class="matrix-lead">The Note Air6 C is the main test tablet. Other columns include owner reports. A blank cell means there’s no report for that combination yet. Follow a number for firmware and test details.</p>
+      <p class="matrix-ask">Using another tablet? <a href="https://github.com/huuunleashed/BooxUltimatum/issues/new/choose">Report a finding</a> with the model, firmware, steps and result.</p>
     </div>
     <!-- device-matrix:start: generated by tools/dev/device_matrix.py from knowledge/devices.json, edit those -->
     <ul class="legend" aria-label="What a cell means">
@@ -715,59 +672,33 @@
     <!-- device-matrix:end -->
   </section>
 
-  <section class="wrap block" id="get" aria-labelledby="get-title">
-    <div class="engraved">
-      <h2 id="get-title">Get it</h2>
-      <a class="key small" href="https://github.com/huuunleashed/BooxUltimatum/releases">Releases</a>
-    </div>
-    <div class="install">
-      <div>
-        <h3>From a release</h3>
-        <p>Releases are on the <a href="https://github.com/huuunleashed/BooxUltimatum/releases">Releases page</a> as release-signed APKs: <code>BooxUltimatum-0.14.0.apk</code>, and <code>Nib-0.6.2.apk</code>, which BooxUltimatum's Suite page can also install for you. After that, updates come from inside the apps.</p>
-        <p><strong>0.14.0</strong> adds custom home pages and compact widgets. Resume a book in NeoReader or a notebook in Boox Notes directly from home. Nib 0.6.2 keeps the original pen settings for another attempt if the display refuses to restore them.</p>
-        <p><strong>If the app won't open after you install it,</strong> Boox's <em>Freeze new apps</em> has frozen it. Turn it back on in Android Settings › Apps › BooxUltimatum with <em>Enable</em>, and turn off its switch on Boox Settings › App Freeze. Turning <em>Freeze new apps</em> off there stops it happening to the next app you install, Nib included.</p>
-        <p>The <a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/CHANGELOG.md">changelog</a> has every release before it. No dates are promised: each release ships when it works on the maintainer's tablet.</p>
-      </div>
-      <div>
-        <h3>From source, today</h3>
-        <pre><code><span class="c"># JDK 21 and the Android SDK (platform 36)</span>
-.\gradlew.bat assembleRelease
-adb install -r hub\build\outputs\apk\release\hub-release.apk</code></pre>
-        <p>The last line uses adb, Android's debugging tool, to install the APK from a computer. Without a signing key, the build is debug-signed. That is fine for a tablet that has no BooxUltimatum yet. A tablet that already runs the published release needs a build signed with the same key, or Android refuses the update. The <a href="https://github.com/huuunleashed/BooxUltimatum#install">README</a> has the steps, and how to go back to the Boox home.</p>
-      </div>
-    </div>
-  </section>
-
   <section class="wrap block" aria-labelledby="project-title">
-    <div class="engraved"><h2 id="project-title">The project</h2></div>
+    <div class="engraved"><h2 id="project-title">Project notes</h2></div>
     <ul class="links">
-      <li><a href="docs.html"><strong>How it works</strong><span>Each feature explained, with the file it lives in and the test behind it.</span></a></li>
-      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/DEVICES.md"><strong>Tablets</strong><span>What works on which tablet, feature by feature, and where each report came from.</span></a></li>
-      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/knowledge/experiments.md"><strong>Evidence log</strong><span>Every fact about the tablet and every tweak, with how it was verified on a real tablet.</span></a></li>
-      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/CHANGELOG.md"><strong>Changelog</strong><span>The dated history, newest first.</span></a></li>
-      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/CONTRIBUTING.md"><strong>Contributing</strong><span>Findings from other Boox models are the most useful help right now: model, firmware and what you measured.</span></a></li>
-      <li><a href="https://github.com/huuunleashed/BooxUltimatum/issues"><strong>Issues</strong><span>Bug reports. Say whether the tablet was in portrait or landscape, because the layouts differ.</span></a></li>
-      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/LICENSE"><strong>License</strong><span>GPL-3.0-or-later. Use, study, share and change it, and share changed versions under the same terms.</span></a></li>
+      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/docs/README.md"><strong>Documentation</strong><span>Illustrated instructions, implementation notes and firmware research.</span></a></li>
+      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/knowledge/experiments.md"><strong>Tablet tests</strong><span>What was measured, how to reproduce it and what remains unknown.</span></a></li>
+      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/docs/development.md"><strong>Build from source</strong><span>Set up the project and understand signing keys before installing a build.</span></a></li>
+      <li><a href="https://github.com/huuunleashed/BooxUltimatum/issues/new/choose"><strong>Report a problem</strong><span>Include your tablet model, firmware and the steps to reproduce it. Remove personal details first.</span></a></li>
     </ul>
   </section>
 
 </main>
-
 <footer class="wrap foot">
   <div>
     <p class="sign"><img src="brand/mark-256.png" width="28" height="28" alt="">BooxUltimatum</p>
-    <p><strong>Not affiliated with Onyx or BOOX.</strong> BooxUltimatum is an independent project, not endorsed or supported by Onyx International. “BOOX”, “Note Air” and related names are trademarks of their owners, used here only to say which tablet this is for.</p>
-    <p>BooxUltimatum changes system settings. If you ask it to, it also changes the home screen, the sleep screen and how other apps draw. Every change is recorded and reversible, and nothing touches the system partitions or the bootloader. Still, this is pre-release software that relies on unofficial behaviour, so use it at your own risk. As the GPL says, it comes with <strong>no warranty</strong>.</p>
+    <p><strong>Not affiliated with Onyx or BOOX.</strong> An independent open-source project. The public preview comes without warranty. Firmware updates can change how these tools work.</p>
+    <p>No analytics or trackers. This site serves its own fonts and images. <a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/docs/guides/privacy.md">App privacy and reporting</a></p>
   </div>
   <div>
     <ul>
-      <li><a href="https://github.com/huuunleashed/BooxUltimatum">GitHub</a></li>
+      <li><a href="https://github.com/huuunleashed/BooxUltimatum">Source</a></li>
       <li><a href="https://github.com/huuunleashed/BooxUltimatum/releases">Releases</a></li>
-      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/CHANGELOG.md">Changelog</a></li>
-      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/THIRD_PARTY.md">Third party</a></li>
+      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/docs/roadmap.md">Roadmap</a></li>
+      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/CONTRIBUTING.md">Contribute</a></li>
+      <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/THIRD_PARTY.md">Third-party notices</a></li>
       <li><a href="https://github.com/huuunleashed/BooxUltimatum/blob/main/LICENSE">GPL-3.0-or-later</a></li>
     </ul>
-    <p class="quiet">This page loads no scripts, trackers or third-party fonts. It is set in Archivo (SIL OFL&nbsp;1.1), served from this site.</p>
+    <p class="quiet">Set in Archivo. Screenshots from a Note Air6 C on firmware 4.3.1. Sample documents and widgets are for illustration.</p>
   </div>
 </footer>
 </body>

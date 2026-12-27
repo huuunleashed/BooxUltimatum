@@ -129,6 +129,9 @@ The method that rewrote 2 373 strings in an afternoon, and where it went wrong:
 
 ## Documentation after every meaningful change
 
+- Keep the root README short. The task guides live in `docs/guides/`, indexed by `docs/README.md`. Technical design stays in the numbered documents. Put plans in `docs/roadmap.md` and dated release history in `CHANGELOG.md`. The build steps for contributors live in `docs/development.md`.
+- When releasing, check the version and tag links in `docs/README.md`, `docs/guides/setup.md`, `docs/roadmap.md`, `site/index.html` and `site/docs.html` as well as the root README. The two site pages use the real dimensions of each cropped screenshot. Verify the HTML image sizes and social preview dimensions when replacing files. Leave the generated tablet matrix to `device_matrix.py`.
+
 - `CHANGELOG.md` *[Unreleased]*, grouped as Added, Changed, Fixed and Research, written for users: what they'll see.
 - `README.md`: features, the tiers table, known limits, the roadmap and the install line. Keep every claim honest and verified.
 - `docs/0x-*.md`: the design doc for the area (`07-suite.md` for the hub, kit and releases; `08-nib.md` for Nib).

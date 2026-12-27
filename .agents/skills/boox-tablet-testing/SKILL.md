@@ -32,6 +32,8 @@ The tablet is someone's real device, shared with the agent. Treat every write as
 
 ## Testing home pages
 
+- For guide screenshots, a disposable page with This week, Focus timer, Battery and Daily habit makes a useful example without displaying a real book or notebook. Check the page name before deleting it. Crop the home header if it shows a network name. The full-size Cube preview and even the tiny previews in the face picker can include the next calendar event. Crop to the artwork or the controls and check at full resolution.
+
 - For Continue reading, use a synthetic PDF or EPUB with a known page count. Compare NeoReader’s visible page with the home widget after leaving the reader. On 4.3.1 after leaving Boox Library, the display logged a stop but still returned 3 (pending pause). With the original state 0, home in front and no pen use, a start followed immediately by stop with the same shell PID returned it to 0. Confirm the getter again after the install. Never interrupt someone else’s writing.
 
 - On the 0.14.0 test build, a first upgrade creates four pages and keeps the legacy layout on Home. Check the pin count before and after. Use a blank page for test widgets, remove only that test page afterwards and restore the starting rotation. Never change an owner’s note to test saving.

@@ -33,7 +33,7 @@ adb install -r hub\build\outputs\apk\release\hub-release.apk
 ```
 
 - **Signing:** builds from source are debug-signed, so they update an earlier build of your own in place and keep its grants. They can't replace a copy installed from Releases, which is signed with the maintainer's release key. Android refuses that update, and uninstalling the copy loses its data and grants. Only the maintainer's release key signs public releases.
-- **Access tiers:** to test T1 and T2 features, grant the permissions listed in the README (T1, adb grants) and start Shizuku (T2). `.\tools\host\start-shizuku.ps1` starts it again after the tablet restarts.
+- **Access tiers.** The [access guide](docs/guides/access.md) lists the one-time adb grants for T1 and the steps for starting Shizuku for T2. Start Shizuku again after restarting the tablet.
 - **Code map:** the module layout is in `AGENTS.md` and `docs/07-suite.md`, and the design docs in `docs/` explain each area.
 - **Working with an AI agent:** the `.agents/skills/` folder holds [Agent Skills](https://agentskills.io) that most coding agents load on their own: how to test on the tablet safely, the firmware interfaces found so far, how sleep faces are built, and how to build and release. They save a new session from rediscovering all of it, so please update them when you learn something new.
 

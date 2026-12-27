@@ -4,6 +4,10 @@ All notable changes to BooxUltimatum. Newest first. The project follows [Semanti
 
 ## [Unreleased]
 
+### Changed
+
+- **Illustrated guides.** The README now points to separate setup, home, sleep, battery, drawing, system, access and privacy guides. The website shows the same tasks with new screenshots from a Note Air6 C running BooxUltimatum 0.14.0 and Nib 0.6.2.
+
 ## [0.14.0] (2026-12-27)
 
 BooxUltimatum adds custom home pages and compact widgets. Continue reading follows the last local book you opened in NeoReader. Continue writing reopens your last notebook in Boox Notes. Nib is unchanged.

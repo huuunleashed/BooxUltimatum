@@ -56,6 +56,8 @@ Instant ink treats suite apps like Boox's own apps: it pauses over them and neve
 
 ## Navigation
 
+The [picture guides](README.md) follow the sections and tabs on the tablet. [Installation and updates](guides/setup.md) covers the two apps and the modules inside BooxUltimatum. [Access](guides/access.md) explains the optional grants. The [development guide](development.md) covers build and signing choices.
+
 The navigation rail has five sections, and a section with several pages shows them as tabs. Pages keep their names, so `MainActivity.EXTRA_DESTINATION` links from the home screen, the Quick Settings tile and notifications still work.
 
 | Section | Pages |
