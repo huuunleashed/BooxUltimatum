@@ -24,33 +24,37 @@ The same table is on the website, at [huuunleashed.github.io/BooxUltimatum/#tabl
 | The app's own language | T0 | ● <sup>2</sup> |  |  |  |  | ◐ <sup>3</sup> |  | ● <sup>4</sup> |
 | **Home screen** |  |  |  |  |  |  |  |  |  |
 | BooxUltimatum home | T0 | ● |  |  | ◐ <sup>5</sup> |  |  |  | ● <sup>6</sup> |
+| Home pages and compact widgets | T0 | ◔ <sup>7</sup> |  |  |  |  |  |  |  |
+| Continue reading with NeoReader | T0 | ● <sup>8</sup> |  |  |  |  |  |  |  |
+| Book cover in Continue reading | T0 / T2 | ● <sup>9</sup> |  |  |  |  |  |  |  |
+| Continue writing with Boox Notes | T0 | ● <sup>10</sup> |  |  |  |  |  |  |  |
 | Boox shelf and Boox functions | T0 | ● |  |  |  |  |  |  | – |
-| Boox-frozen apps shown dimmed | T0 | ● |  |  | ○ <sup>7</sup> |  |  |  |  |
+| Boox-frozen apps shown dimmed | T0 | ● |  |  | ○ <sup>11</sup> |  |  |  |  |
 | Open a frozen app, freeze it again | T2 | ● |  |  |  |  |  |  |  |
 | **Sleep screen** · needs Boox firmware |  |  |  |  |  |  |  |  |  |
-| Sleep image mode | T0 | ● | <sup>8</sup> |  |  |  |  | ◐ <sup>9</sup> | – |
-| Updates while asleep | T0 | ● <sup>10</sup> |  |  |  |  |  |  | – |
-| Over Transparent | T2 | ○ <sup>11</sup> | ✕ <sup>12</sup> |  |  |  |  |  | – |
-| Power-off screen | T0 | ◔ <sup>13</sup> | ◐ <sup>14</sup> |  |  |  |  |  | – |
+| Sleep image mode | T0 | ● | <sup>12</sup> |  |  |  |  | ◐ <sup>13</sup> | – |
+| Updates while asleep | T0 | ● <sup>14</sup> |  |  |  |  |  |  | – |
+| Over Transparent | T2 | ○ <sup>15</sup> | ✕ <sup>16</sup> |  |  |  |  |  | – |
+| Power-off screen | T0 | ◔ <sup>17</sup> | ◐ <sup>18</sup> |  |  |  |  |  | – |
 | **Instant ink** · needs Boox firmware |  |  |  |  |  |  |  |  |  |
-| Instant ink in other apps | T0 | ● <sup>15</sup> |  |  | ◐ <sup>16</sup> | ◐ <sup>16</sup> | ◐ <sup>17</sup> | ◐ <sup>18</sup> | – |
+| Instant ink in other apps | T0 | ● <sup>19</sup> |  |  | ◐ <sup>20</sup> | ◐ <sup>20</sup> | ◐ <sup>21</sup> | ◐ <sup>22</sup> | – |
 | **Nib** |  |  |  |  |  |  |  |  |  |
-| Nib draws, saves and exports | T0 | ● |  |  |  |  |  | ◔ <sup>19</sup> | ● <sup>20</sup> |
-| Nib's instant preview | T0 | ● <sup>21</sup> |  |  |  |  |  | ◐ <sup>22</sup> | – |
+| Nib draws, saves and exports | T0 | ● |  |  |  |  |  | ◔ <sup>23</sup> | ● <sup>24</sup> |
+| Nib's instant preview | T0 | ● <sup>25</sup> |  |  |  |  |  | ◐ <sup>26</sup> | – |
 | **Battery** |  |  |  |  |  |  |  |  |  |
-| Battery log and Today | T0 | ● |  |  |  |  |  |  | ● <sup>23</sup> |
-| Compare battery drain | T0 | ● <sup>24</sup> |  |  |  |  |  |  |  |
-| Full charge and design capacity | T0 | ● <sup>25</sup> |  |  |  |  |  |  |  |
+| Battery log and Today | T0 | ● |  |  |  |  |  |  | ● <sup>27</sup> |
+| Compare battery drain | T0 | ● <sup>28</sup> |  |  |  |  |  |  |  |
+| Full charge and design capacity | T0 | ● <sup>29</sup> |  |  |  |  |  |  |  |
 | What kept the tablet awake | T1 | ● |  |  |  |  |  |  |  |
-| A note when Android restarts by itself | T1 | ● <sup>26</sup> |  |  |  |  |  |  |  |
-| Safeguards for a display that stays on | T0 | ○ <sup>27</sup> |  |  |  |  |  |  |  |
+| A note when Android restarts by itself | T1 | ● <sup>30</sup> |  |  |  |  |  |  |  |
+| Safeguards for a display that stays on | T0 | ○ <sup>31</sup> |  |  |  |  |  |  |  |
 | **Tweaks and fonts** |  |  |  |  |  |  |  |  |  |
 | Tweaks with the adb grants | T1 | ● |  |  |  |  |  |  |  |
-| Tweaks with Shizuku | T2 | ● | ◐ <sup>28</sup> | ◐ <sup>28</sup> |  |  |  |  |  |
+| Tweaks with Shizuku | T2 | ● | ◐ <sup>32</sup> | ◐ <sup>32</sup> |  |  |  |  |  |
 | The tablet font | T0 | ● |  |  |  |  |  |  |  |
 | Status bar icons shown or hidden | T1 | ● |  |  |  |  |  |  |  |
 | Google Fonts browser | T0 | ● |  |  |  |  |  |  |  |
-| *Seen working* |  | 23 of 25 | 3 of 25 | 2 of 25 | 3 of 25 | 2 of 25 | 3 of 25 | 5 of 25 | 5 of 25 |
+| *Seen working* |  | 27 of 29 | 3 of 29 | 2 of 29 | 3 of 29 | 2 of 29 | 3 of 29 | 5 of 29 | 5 of 29 |
 
 ### Notes
 
@@ -60,28 +64,32 @@ The same table is on the website, at [huuunleashed.github.io/BooxUltimatum/#tabl
 4. The Language row and Android's own App languages screen, in Simplified Chinese and back.
 5. In use when its owner reported that Boox-frozen apps were missing from it (issue #3).
 6. On the emulator, and on a Bigme B7 by its owner's report.
-7. Built in 0.7.0 from its owner's report (issue #3). Not confirmed on that tablet since.
-8. Its owner was asked to try it in issue #5, as the way round the missing sticker album. No answer yet.
-9. Applied from the Sleep page and seen on the panel through a real sleep (issue #7).
-10. Checked on battery. Measured there, the one-minute step cost about 1.6 mAh an hour, so it now runs only while charging.
-11. Built from Boox's own code and checked against renders on the emulator. Not yet seen through a real sleep.
-12. Boox's settings on this tablet have no sticker album, so the plate has nowhere to go (issue #5).
-13. Boox saves its copy of the picture, per its own log. The screen at a real power-off isn't looked at yet.
-14. Its owner reports that the power-off screen works (issue #5).
-15. With a real pen in Sketchbook.
-16. No effect on 0.4.1. Its owner reported it working once 0.5 found the pen by how it behaves and checked usage access (issues #1 and #2).
-17. Its owner uses it for handwriting, through the direct display route (issue #6).
-18. In Sketchbook, through the direct display route and without Shizuku. The display refuses one optional pen call, which the app logs once and carries on (issue #7).
-19. Drew with a real pen; saving and exporting a drawing are not tried yet (issue #7).
-20. Without the display's preview: Nib draws every stroke itself.
-21. Drawing was checked on 4.3. On 4.3.1, Nib 0.6.2 restored the original fountain pen settings after leaving Diagnostics. Drawing was not repeated.
-22. With a real pen on Nib 0.6.1: the preview followed the pen, and the stroke landed after the pause (issue #7).
-23. With a battery log copied from a Note Air6 C.
-24. All four periods checked on firmware 4.3.1. The 30-day choice survived a turn of the tablet.
-25. Both readings matched Android’s battery broadcast on firmware 4.3.1. Other firmware may omit either reading.
-26. Android 16 asks for one more grant, READ_DROPBOX_DATA, to read where a restart is recorded.
-27. Switch off a display that stays on, and Refresh the sleep screen while asleep, are on by default since 0.10.1. Neither has been seen to work yet.
-28. Through Shizuku's direct route. Shizuku's helper service never starts on this tablet, and since 0.9.0 commands don't need it (issue #4).
+7. Checked with a local 0.14.0 test build on firmware 4.3.1. Added, renamed, moved and deleted a page. Rotated a sketch and restored a counter. Physical pen strokes still need a check.
+8. On firmware 4.3.1 with NeoReader 39264, Last opened in 0.14.0-test.3 followed a local EPUB and PDF without a picker. Both reopened on the saved page. The earlier test build kept a separate manual marker.
+9. On firmware 4.3.1 with NeoReader 39264, a local PDF and EPUB showed their own covers. A pinned book kept its cover with a manual page marker. Shizuku was available during the check. Without it, access to cached covers is unverified.
+10. On firmware 4.3.1 with Notes 46313, the local 0.14.0-test.5 build followed two test notebooks, showed a preview in both orientations and reopened the saved page. Protected folders were checked in unit tests only.
+11. Built in 0.7.0 from its owner's report (issue #3). Not confirmed on that tablet since.
+12. Its owner was asked to try it in issue #5, as the way round the missing sticker album. No answer yet.
+13. Applied from the Sleep page and seen on the panel through a real sleep (issue #7).
+14. Checked on battery. Measured there, the one-minute step cost about 1.6 mAh an hour, so it now runs only while charging.
+15. Built from Boox's own code and checked against renders on the emulator. Not yet seen through a real sleep.
+16. Boox's settings on this tablet have no sticker album, so the plate has nowhere to go (issue #5).
+17. Boox saves its copy of the picture, per its own log. The screen at a real power-off isn't looked at yet.
+18. Its owner reports that the power-off screen works (issue #5).
+19. With a real pen in Sketchbook.
+20. No effect on 0.4.1. Its owner reported it working once 0.5 found the pen by how it behaves and checked usage access (issues #1 and #2).
+21. Its owner uses it for handwriting, through the direct display route (issue #6).
+22. In Sketchbook, through the direct display route and without Shizuku. The display refuses one optional pen call, which the app logs once and carries on (issue #7).
+23. Drew with a real pen; saving and exporting a drawing are not tried yet (issue #7).
+24. Without the display's preview: Nib draws every stroke itself.
+25. Drawing was checked on 4.3. On 4.3.1, Nib 0.6.2 restored the original fountain pen settings after leaving Diagnostics. Drawing was not repeated.
+26. With a real pen on Nib 0.6.1: the preview followed the pen, and the stroke landed after the pause (issue #7).
+27. With a battery log copied from a Note Air6 C.
+28. All four periods checked on firmware 4.3.1. The 30-day choice survived a turn of the tablet.
+29. Both readings matched Android’s battery broadcast on firmware 4.3.1. Other firmware may omit either reading.
+30. Android 16 asks for one more grant, READ_DROPBOX_DATA, to read where a restart is recorded.
+31. Switch off a display that stays on, and Refresh the sleep screen while asleep, are on by default since 0.10.1. Neither has been seen to work yet.
+32. Through Shizuku's direct route. Shizuku's helper service never starts on this tablet, and since 0.9.0 commands don't need it (issue #4).
 
 ### Where each column comes from
 

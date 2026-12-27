@@ -30,7 +30,7 @@ import app.booxultimatum.core.BatterySnapshot
 import app.booxultimatum.kit.ui.theme.InstrumentTheme
 import java.util.concurrent.Executors
 
-enum class Overlay { None, Drawer, Edit, WidgetPicker }
+enum class Overlay { None, Drawer, Edit, WidgetPicker, Pages, Pins, Widget }
 
 /** Typing on home happens in a panel at the top of the screen, where the keyboard can never cover it. */
 enum class Entry { City, Note }
@@ -41,8 +41,68 @@ enum class Entry { City, Note }
  */
 class LauncherModel(private val context: Context) {
     val catalog = AppCatalog(context)
-    val store = LauncherStore(context)
-    val widgetStore = WidgetStore(context)
+    private val homePages = HomePages(context)
+    val book = mutableStateOf(homePages.load())
+    var store = LauncherStore(context, book.value.selected)
+        private set
+    var widgetStore = WidgetStore(context, book.value.selected)
+        private set
+    val cards = CardStore(context)
+    internal val estimate = HomeEstimate()
+    internal val covers = BookCovers(context.applicationContext)
+    private val sketches = android.util.LruCache<String, SketchBook>(3)
+    internal fun sketch(id: String): SketchBook = sketches.get(id) ?: SketchBook(context, id).also { sketches.put(id, it) }
+    val editingWidget = mutableStateOf<WidgetSpec?>(null)
+    var returnTo = Overlay.None
+
+    fun openWidget(w: WidgetSpec) {
+        returnTo = overlay.value
+        editingWidget.value = w
+        overlay.value = Overlay.Widget
+    }
+
+    fun changeBook(next: PageBook) {
+        val changed = next.selected.id != book.value.selected.id
+        book.value = next
+        homePages.save(next)
+        if (!changed) return
+        store = LauncherStore(context, next.selected)
+        widgetStore = WidgetStore(context, next.selected)
+        prefs.value = store.load()
+        widgets.value = widgetStore.list()
+        widgetsOffscreen.intValue = 0
+        page.intValue = 0
+        drawerPage.intValue = 0
+        if (apps.value.isNotEmpty() && !store.seeded()) seed(apps.value)
+    }
+    fun deletePage(p: HomePage) {
+        val next = book.value.deleteCustom(p.id)
+        if (next == book.value || p.type != PageType.Blank) return
+        val old = WidgetStore(context, p)
+        changeBook(next)
+        (old.list() + old.removed()).forEach { w ->
+            if (w.kind == WidgetKind.System) runCatching { host.deleteAppWidgetId(w.appWidgetId) }
+            if (w.kind == WidgetKind.Sketch) {
+                sketches.remove(w.id)
+                context.deleteSharedPreferences("sketch_${w.id}")
+            }
+            cards.delete(w.id)
+        }
+        old.deleteCustom()
+        LauncherStore(context, p).deleteCustom()
+    }
+
+    fun switchPage(id: String) = changeBook(book.value.select(id))
+    fun turn(delta: Int) {
+        val book = book.value
+        val at = book.visible.indexOf(book.selected)
+        val target = page.intValue + delta
+        if (target in 0 until pages.intValue) page.intValue = target
+        else book.visible.getOrNull(at + delta)?.let {
+            switchPage(it.id)
+            if (delta < 0) page.intValue = Int.MAX_VALUE // AppPages clamps to the new page’s last grid.
+        }
+    }
     val weather = WeatherRepo(context)
     val host = AppWidgetHost(context, HOST_ID)
     val widgetManager: AppWidgetManager = AppWidgetManager.getInstance(context)
@@ -281,8 +341,11 @@ class LauncherModel(private val context: Context) {
     }
 
     private fun seed(list: List<LaunchTarget>) {
-        val preferred = listOf("com.onyx.android.note", "com.onyx.kreader", "com.android.vending", "com.android.chrome", "app.booxultimatum", "com.onyx.gallery", "com.android.settings")
-        val picked = preferred.mapNotNull { pkg -> list.firstOrNull { it.component.packageName == pkg }?.key }
+        if (list.isEmpty()) return
+        val preferred = book.value.selected.type.packages
+        val picked = preferred.mapNotNull { pkg ->
+            list.firstOrNull { it.key !in prefs.value.hidden && (it.key == pkg || (!it.key.startsWith("boox:") && it.component.packageName == pkg)) }?.key
+        }
         update { it.copy(favourites = (it.favourites + picked).distinct()) }
         store.markSeeded()
     }
@@ -329,6 +392,8 @@ class LauncherModel(private val context: Context) {
     }
 
     fun goHome() {
+        entry.value = null
+        editingWidget.value = null
         overlay.value = Overlay.None
         selected.value = null
         openFolder.value = null
@@ -340,7 +405,15 @@ class LauncherModel(private val context: Context) {
 
     fun removeWidget(w: WidgetSpec) {
         if (w.kind == WidgetKind.System && w.appWidgetId >= 0) runCatching { host.deleteAppWidgetId(w.appWidgetId) }
-        setWidgets(widgets.value - w)
+        if (w.kind in editableCards || w.kind == WidgetKind.Note) {
+            widgetStore.archive(widgets.value, w)
+            widgets.value = widgetStore.list()
+        } else setWidgets(widgets.value - w)
+    }
+
+    fun restoreWidget(w: WidgetSpec) {
+        widgetStore.restore(widgets.value, w)
+        widgets.value = widgetStore.list()
     }
 
     fun providers(): List<AppWidgetProviderInfo> {
@@ -616,14 +689,14 @@ class LauncherActivity : ComponentActivity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        if (model.overlay.value == Overlay.Edit || model.overlay.value == Overlay.WidgetPicker) return super.onKeyDown(keyCode, event)
+        if (model.overlay.value !in listOf(Overlay.None, Overlay.Drawer) || model.entry.value != null || model.selected.value != null || model.openFolder.value != null) return super.onKeyDown(keyCode, event)
         val forward = keyCode == KeyEvent.KEYCODE_PAGE_DOWN || (model.prefs.value.sideButtons && keyCode == KeyEvent.KEYCODE_VOLUME_DOWN)
         val back = keyCode == KeyEvent.KEYCODE_PAGE_UP || (model.prefs.value.sideButtons && keyCode == KeyEvent.KEYCODE_VOLUME_UP)
         if (!forward && !back) return super.onKeyDown(keyCode, event)
         val drawer = model.overlay.value == Overlay.Drawer
-        val target = if (drawer) model.drawerPage else model.page
-        val last = (if (drawer) model.drawerPages.intValue else model.pages.intValue) - 1
-        target.intValue = (target.intValue + if (forward) 1 else -1).coerceIn(0, last.coerceAtLeast(0))
+        val delta = if (forward) 1 else -1
+        if (drawer) model.drawerPage.intValue = (model.drawerPage.intValue + delta).coerceIn(0, model.drawerPages.intValue - 1)
+        else model.turn(delta)
         return true
     }
 

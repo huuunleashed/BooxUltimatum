@@ -30,6 +30,14 @@ The tablet is someone's real device, shared with the agent. Treat every write as
 - Each PowerShell call starts fresh, so dot-source `ui.ps1` in every call.
 - Screenshots are 2480 × 1860 or 1860 × 2480. Downscale them before viewing (System.Drawing) and crop to what you need. Never view an image over 4.9 MB.
 
+## Testing home pages
+
+- For Continue reading, use a synthetic PDF or EPUB with a known page count. Compare NeoReader’s visible page with the home widget after leaving the reader. On 4.3.1 after leaving Boox Library, the display logged a stop but still returned 3 (pending pause). With the original state 0, home in front and no pen use, a start followed immediately by stop with the same shell PID returned it to 0. Confirm the getter again after the install. Never interrupt someone else’s writing.
+
+- On the 0.14.0 test build, a first upgrade creates four pages and keeps the legacy layout on Home. Check the pin count before and after. Use a blank page for test widgets, remove only that test page afterwards and restore the starting rotation. Never change an owner’s note to test saving.
+- Android’s document picker and Open with dialog belong to other packages. Check the foreground window before acting. For a reading test use a temporary text document with a unique name and choose a viewer for one use. Remove the link before removing the test file. Don’t publish a screenshot with the network name, calendar, reading titles, owner’s marks or personal content.
+- A normal input swipe can test Sketchpad’s coordinate handling. It cannot measure physical pen feel or test Instant ink. Test the sheet in both orientations and on reopening.
+
 ## Installing
 
 - The owner's tablet runs the **published release** since 0.5.1 (release key), and updates itself from GitHub Releases. Test builds for it must be release-signed: `.\gradlew.bat assembleRelease -Pbu.signing=$env:USERPROFILE\.booxultimatum\signing.properties`, then `adb install -r`. A debug-signed build won't install over it.

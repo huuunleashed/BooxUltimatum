@@ -65,12 +65,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.booxultimatum.R
-import app.booxultimatum.core.BatterySnapshot
 import app.booxultimatum.kit.ui.Key
-import app.booxultimatum.kit.ui.Lamp
 import app.booxultimatum.kit.ui.SearchField
-import app.booxultimatum.kit.ui.TuningScale
-import app.booxultimatum.ui.screens.chargeLine
 import app.booxultimatum.kit.ui.theme.Ink
 import app.booxultimatum.kit.ui.theme.Lines
 import app.booxultimatum.kit.ui.theme.Space
@@ -91,15 +87,26 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 fun widgetHeight(kind: WidgetKind): Dp = when (kind) {
-    WidgetKind.Clock -> 236.dp
-    WidgetKind.Calendar -> 300.dp
-    WidgetKind.Agenda -> 300.dp
-    WidgetKind.Weather -> 236.dp
-    WidgetKind.Battery -> 236.dp
-    WidgetKind.Alarm -> 140.dp
-    WidgetKind.Note -> 236.dp
-    WidgetKind.Boox -> 96.dp
+    WidgetKind.Clock -> 156.dp
+    WidgetKind.Calendar -> 248.dp
+    WidgetKind.Agenda -> 156.dp
+    WidgetKind.Weather -> 176.dp
+    WidgetKind.Battery -> 156.dp
+    WidgetKind.Alarm -> 128.dp
+    WidgetKind.Note -> 156.dp
+    WidgetKind.Boox -> 88.dp
     WidgetKind.System -> 236.dp
+    else -> 156.dp
+}
+
+fun minWidgetHeight(kind: WidgetKind) = when (kind) {
+    WidgetKind.Calendar -> 220.dp
+    WidgetKind.Weather -> 156.dp
+    WidgetKind.Agenda -> 116.dp
+    WidgetKind.Reading, WidgetKind.Writing, WidgetKind.File -> 136.dp
+    WidgetKind.Boox, WidgetKind.Alarm -> 88.dp
+    WidgetKind.System -> 80.dp
+    else -> 108.dp
 }
 
 /**
@@ -113,7 +120,7 @@ fun BooxWidget(modifier: Modifier = Modifier) {
     val entries = remember {
         listOf(
             R.string.w_boox_library to Intent("com.onyx.action.LIBRARY"),
-            R.string.w_boox_notes to Intent("com.onyx.intent.action.MAIN_ACTIVITY").setPackage("com.onyx").putExtra("json", "{\"action\":\"OPEN_NOTE\"}"),
+            R.string.w_boox_notes to BooxNotes.libraryIntent(),
             R.string.w_boox_storage to Intent("com.onyx.action.STORAGE"),
             R.string.boox_fn_settings to BooxIntents.settings(),
         ).filter { (_, i) -> context.packageManager.resolveActivity(i, 0) != null }
@@ -146,7 +153,7 @@ fun WidgetFace(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, con
                 .clip(shape)
                 .border(Lines.rim, Ink.Black, shape)
                 .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(20.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             content = content,
         )
     }
@@ -265,25 +272,30 @@ fun CalendarWidget(now: Long, modifier: Modifier = Modifier) {
 data class AgendaItem(val title: String, val begin: Long, val allDay: Boolean)
 
 @Composable
-fun AgendaWidget(now: Long, modifier: Modifier = Modifier, onRequestCalendar: () -> Unit) {
+fun AgendaWidget(now: Long, modifier: Modifier = Modifier, onRequestCalendar: () -> Unit, visibleKey: Int) {
     val context = LocalContext.current
     val granted = context.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
-    val items = remember(now / (15 * 60_000L), granted) { if (granted) agenda(context, now) else emptyList() }
-    WidgetFace(modifier, onClick = { openCalendar(context, now) }) {
-        Column(Modifier.fillMaxSize()) {
-            Text(stringResource(R.string.w_agenda), style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(Space.s))
-            when {
-                !granted -> {
-                    Text(stringResource(R.string.w_agenda_permission), style = MaterialTheme.typography.bodyMedium, color = Ink.Legend)
-                    Spacer(Modifier.height(Space.s))
-                    Key(stringResource(R.string.w_allow_calendar), onClick = onRequestCalendar)
-                }
-                items.isEmpty() -> Text(stringResource(R.string.w_agenda_empty), style = MaterialTheme.typography.bodyMedium, color = Ink.Legend)
-                else -> items.take(5).forEach { e ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
-                        Text(agendaWhen(context, e, now), style = MaterialTheme.typography.labelMedium, color = Ink.Legend, modifier = Modifier.weight(0.38f))
-                        Text(e.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(0.62f))
+    val items by androidx.compose.runtime.produceState<List<AgendaItem>>(emptyList(), now / (15 * 60_000L), granted, visibleKey) {
+        value = if (granted) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { agenda(context, now) } else emptyList()
+    }
+    WidgetFace(modifier, onClick = { if (granted) openCalendar(context, now) else onRequestCalendar() }) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val count = (maxHeight / 36.dp).toInt().coerceIn(1, 7)
+            Column(Modifier.fillMaxSize()) {
+                Text(stringResource(R.string.w_agenda), style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(Space.s))
+                when {
+                    !granted -> {
+                        if (count >= 4) Text(stringResource(R.string.w_agenda_permission), style = MaterialTheme.typography.bodySmall, color = Ink.Legend, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Spacer(Modifier.height(Space.s))
+                        Key(stringResource(R.string.w_allow_calendar), onClick = onRequestCalendar)
+                    }
+                    items.isEmpty() -> Text(stringResource(R.string.w_agenda_empty), style = MaterialTheme.typography.bodyMedium, color = Ink.Legend)
+                    else -> items.take(count).forEach { e ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
+                            Text(agendaWhen(context, e, now), style = MaterialTheme.typography.labelMedium, color = Ink.Legend, modifier = Modifier.weight(0.38f))
+                            Text(e.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(0.62f))
+                        }
                     }
                 }
             }
@@ -334,7 +346,7 @@ private fun eventDays(context: Context, first: LocalDate): Set<Int> {
     }.getOrDefault(emptySet())
 }
 
-private fun openCalendar(context: Context, now: Long) {
+internal fun openCalendar(context: Context, now: Long) {
     val uri = CalendarContract.CONTENT_URI.buildUpon().appendPath("time").also { ContentUris.appendId(it, now) }.build()
     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
@@ -466,8 +478,8 @@ fun CityPicker(repo: WeatherRepo, onDone: (chosen: Boolean) -> Unit) {
 
 /** Editing the note widget, in the top entry panel. Saved as you type. */
 @Composable
-fun NoteEditor(store: WidgetStore, onDone: () -> Unit) {
-    var text by remember { mutableStateOf(store.note) }
+fun NoteEditor(store: WidgetStore, id: String, onDone: () -> Unit) {
+    var text by remember { mutableStateOf(store.readNote(id)) }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -480,7 +492,7 @@ fun NoteEditor(store: WidgetStore, onDone: () -> Unit) {
         if (text.isEmpty()) Text(stringResource(R.string.w_note_hint), style = MaterialTheme.typography.bodyLarge, color = Ink.Legend)
         BasicTextField(
             value = text,
-            onValueChange = { text = it; store.note = it },
+            onValueChange = { text = it; store.writeNote(id, it) },
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = Ink.Black),
             cursorBrush = SolidColor(Ink.Black),
             modifier = Modifier.fillMaxWidth().heightIn(min = 128.dp).focusRequester(focus),
@@ -544,22 +556,6 @@ private fun DrawScope.skyGlyph(s: Sky) {
 }
 
 @Composable
-fun BatteryWidget(battery: BatterySnapshot?, modifier: Modifier = Modifier, onOpen: () -> Unit) {
-    val context = LocalContext.current
-    WidgetFace(modifier, onClick = onOpen) {
-        if (battery == null) return@WidgetFace
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-            TuningScale(battery.levelPct, figureStyle = MaterialTheme.typography.displaySmall)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Lamp(battery.charging)
-                Spacer(Modifier.size(Space.s))
-                Text(chargeLine(context, battery), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
-}
-
-@Composable
 fun AlarmWidget(now: Long, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val next = remember(now / 60_000L) { context.getSystemService(AlarmManager::class.java).nextAlarmClock?.triggerTime }
@@ -569,16 +565,16 @@ fun AlarmWidget(now: Long, modifier: Modifier = Modifier) {
             Text(
                 next?.let { DateFormat.format(DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEE " + if (DateFormat.is24HourFormat(context)) "HHmm" else "hmma"), it).toString() }
                     ?: stringResource(R.string.w_alarm_none),
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
 @Composable
-fun NoteWidget(store: WidgetStore, visibleKey: Int, modifier: Modifier = Modifier, onEdit: () -> Unit) {
+fun NoteWidget(store: WidgetStore, id: String, visibleKey: Int, modifier: Modifier = Modifier, onEdit: () -> Unit) {
     // Read again whenever home comes back, so an edit made in the entry panel shows at once.
-    val text = remember(visibleKey) { store.note }
+    val text = remember(id, visibleKey) { store.readNote(id) }
     WidgetFace(modifier, onClick = onEdit) {
         Column(Modifier.fillMaxSize()) {
             Text(stringResource(R.string.w_note), style = MaterialTheme.typography.labelLarge, color = Ink.Legend)

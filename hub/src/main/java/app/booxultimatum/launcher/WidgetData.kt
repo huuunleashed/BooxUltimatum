@@ -10,9 +10,12 @@ import java.net.URLEncoder
 import java.util.Locale
 import java.util.UUID
 
-enum class WidgetKind { Clock, Calendar, Agenda, Weather, Battery, Alarm, Note, Boox, System }
+enum class WidgetKind {
+    Reading, Writing, Battery, Agenda, Tasks, Sketch, Note, Focus, Countdown, Habit, Counter, File, Week, Storage, Recent,
+    Clock, Calendar, Weather, Alarm, Boox, System,
+}
 
-/** One widget on the home shelf. [span] is 1 (half width) or 2 (full width). [extra] adds or removes height in [HEIGHT_STEP] steps. */
+/** One widget on the home shelf. [span] is 1 (half), 2 (full) or 3 (a third). [extra] adds or removes height in [HEIGHT_STEP] steps. */
 data class WidgetSpec(val id: String, val kind: WidgetKind, val span: Int, val appWidgetId: Int = -1, val extra: Int = 0) {
     companion object {
         val HEIGHT_STEP = 40.dp
@@ -20,35 +23,80 @@ data class WidgetSpec(val id: String, val kind: WidgetKind, val span: Int, val a
     }
 }
 
-class WidgetStore(context: Context) {
+class WidgetStore(context: Context, private val page: HomePage) {
+    private val listKey = if (page.type == PageType.Original) "widgets" else "widgets.${page.id}"
     private val prefs = context.getSharedPreferences("launcher_widgets", Context.MODE_PRIVATE)
     private val boox = app.booxultimatum.kit.core.Tablet.current(context).isBoox
 
     /** The Boox shortcuts widget has nothing to open on other tablets, so it is left out there. */
-    fun list(): List<WidgetSpec> = read().filter { boox || it.kind != WidgetKind.Boox }
+    fun list(): List<WidgetSpec> {
+        val current = read().filter { boox || it.kind != WidgetKind.Boox }
+        if (page.type == PageType.Original && !prefs.contains("legacy_note_ids")) {
+            prefs.edit().putStringSet("legacy_note_ids", current.filter { it.kind == WidgetKind.Note }.map { it.id }.toSet()).apply()
+        }
+        return current
+    }
+
+    // Archive only built-in widgets with local content. Hosted widgets belong to AppWidgetHost.
+    private val archivedKey = "removed.$listKey"
+    fun removed() = prefs.getString(archivedKey, null)?.let(::parse).orEmpty()
+    fun archive(current: List<WidgetSpec>, widget: WidgetSpec) {
+        prefs.edit().putString(listKey, encode(current - widget))
+            .putString(archivedKey, encode(listOf(widget) + removed().filterNot { it.id == widget.id })).apply()
+    }
+    fun restore(current: List<WidgetSpec>, widget: WidgetSpec) {
+        prefs.edit().putString(listKey, encode((current + widget).distinctBy { it.id }))
+            .putString(archivedKey, encode(removed().filterNot { it.id == widget.id })).apply()
+    }
 
     private fun read(): List<WidgetSpec> {
-        val default = defaults(boox)
-        val raw = prefs.getString("widgets", null) ?: return default
+        val raw = prefs.getString(listKey, null)
+        if (raw == null) {
+            val initial = if (page.type == PageType.Original) defaults(boox) else page.type.shelf()
+            save(initial)
+            return initial
+        }
+        return parse(raw)
+    }
+
+    private fun parse(raw: String): List<WidgetSpec> {
         return runCatching {
             val a = JSONArray(raw)
             (0 until a.length()).mapNotNull { i ->
                 val o = a.getJSONObject(i)
                 val kind = runCatching { WidgetKind.valueOf(o.getString("kind")) }.getOrNull() ?: return@mapNotNull null
-                WidgetSpec(o.getString("id"), kind, o.optInt("span", 1).coerceIn(1, 2), o.optInt("appWidgetId", -1), o.optInt("extra", 0).coerceIn(WidgetSpec.EXTRA_RANGE))
+                WidgetSpec(o.getString("id"), kind, o.optInt("span", 1).coerceIn(1, 3), o.optInt("appWidgetId", -1), o.optInt("extra", 0).coerceIn(WidgetSpec.EXTRA_RANGE))
             }
-        }.getOrDefault(default)
+        }.getOrDefault(emptyList())
     }
 
-    fun save(list: List<WidgetSpec>) {
+    fun save(list: List<WidgetSpec>) = prefs.edit().putString(listKey, encode(list)).apply()
+
+    private fun encode(list: List<WidgetSpec>): String {
         val a = JSONArray()
         list.forEach { a.put(JSONObject().put("id", it.id).put("kind", it.kind.name).put("span", it.span).put("appWidgetId", it.appWidgetId).put("extra", it.extra)) }
-        prefs.edit().putString("widgets", a.toString()).apply()
+        return a.toString()
     }
 
-    var note: String
-        get() = prefs.getString("note", "").orEmpty()
-        set(v) = prefs.edit().putString("note", v).apply()
+    fun deleteCustom() {
+        require(page.type == PageType.Blank)
+        val editor = prefs.edit().remove(listKey).remove(archivedKey)
+        (list() + removed()).forEach { editor.remove(noteKey(it.id)) }
+        editor.apply()
+    }
+
+    // Preserve old shared content, but keep new notes independent.
+    private fun noteKey(id: String) = "note.$id"
+    fun readNote(id: String): String {
+        val key = noteKey(id)
+        if (!prefs.contains(key) && page.type == PageType.Original && id in legacyNotes) {
+            prefs.edit().putString(key, prefs.getString("note", "")).apply()
+        }
+        return prefs.getString(key, "").orEmpty()
+    }
+    fun writeNote(id: String, value: String) = prefs.edit().putString(noteKey(id), value).apply()
+
+    private val legacyNotes get() = prefs.getStringSet("legacy_note_ids", null).orEmpty()
 
     companion object {
         fun newId() = UUID.randomUUID().toString()

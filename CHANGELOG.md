@@ -4,6 +4,37 @@ All notable changes to BooxUltimatum. Newest first. The project follows [Semanti
 
 ## [Unreleased]
 
+## [0.14.0] (2026-12-27)
+
+BooxUltimatum adds custom home pages and compact widgets. Continue reading follows the last local book you opened in NeoReader. Continue writing reopens your last notebook in Boox Notes. Nib is unchanged.
+
+### Added
+
+- **Pages on the home screen.** Start with Reading, Study, Work and Drawing. Each page has its own apps, folders, widgets and grid. Add a page, choose its name and icon, change its position or hide it. An upgrade keeps the previous layout under Home and copies its pins to Reading.
+- **Continue reading.** New and empty widgets follow the last local book with saved progress in NeoReader. Tap the title or cover to resume. Tap the page number to switch between Last opened and One book. Existing pins keep their document and marker.
+- **Show cover in Continue reading.** Each widget can show a local thumbnail beside the title and page, even with a manual marker. Some tablets need Shizuku to read NeoReader’s cached cover. If the image is unavailable, the title and progress use the full width.
+- **Automatic progress for a pinned book.** BooxUltimatum checks the page NeoReader saved for the chosen local file when you return home. If it finds no clear match, the manual marker stays available. You can choose Manual at any time.
+- **Continue writing.** Add this widget to follow the last notebook you opened in Boox Notes. Tap its name or preview to resume. The widget shows the saved page when available. Hide the name and preview separately. A locked or unavailable notebook leaves a shortcut to Boox Notes.
+- **More built-in widgets.** Boox tablets now have 20 choices. To-do, Sketchpad, Focus timer, Countdown, Daily habit, Counter, File shortcut, This week, Free space and Recent apps each fit on a page. Recent apps needs usage access. Restore removed widgets with personal content from the same page’s widget list.
+- **Choose apps** lets you pin multiple apps to the current page without leaving the list.
+
+### Changed
+
+- **Smaller widgets and more room for apps.** Arrange home offers one third, half or full width, with shorter and taller sizes. A narrow shelf can widen a widget without changing your choice. In landscape, each page can put its widgets above or beside the apps. Automatic chooses according to the space and contents.
+- **Battery, Agenda and Note.** Battery estimates the time left when the log has enough readings. Agenda loads calendar entries off the main thread. Notes have independent text.
+
+### Fixed
+
+- **Status information stays visible.** With the system status bar hidden, home keeps the time, Wi-Fi, Bluetooth and battery percentage in its own header. Airplane mode and Do not disturb appear while on.
+
+### Research
+
+- **Boox Notes 46313 on a Note Air6 C with firmware 4.3.1** supplied a notebook preview and zero-based page position. Reopening an older notebook without editing it changed the widget. Tapping the preview resumed the saved page. Locked folders were checked in unit tests only.
+- **NeoReader covers on the same tablet** matched a temporary EPUB and PDF in both orientations. The pinned EPUB kept its cover with a manual marker. Shizuku was available during the check.
+- **Last opened on a Note Air6 C with firmware 4.3.1** followed a change from an EPUB to a PDF without a page turn. Both books reopened at their saved positions. Removing the most recent book from Boox Library brought back the previous one.
+- **NeoReader 39264 on a Note Air6 C with firmware 4.3.1** reported one-based page pairs for a temporary PDF and EPUB. Going home caused NeoReader to save the new position. The signed launcher read the new position in both formats using the selected file’s path and size. Switching to Manual and back retained both positions.
+- **Note Air6 C on firmware 4.3.1.** A signed update retained the old home and its 18 pins. A sketch made with touch swipes kept its proportions over rotation. Continue reading reopened a temporary text document with Android’s viewer and kept a manual marker. Restoring a removed counter kept its value, and the status indicators stayed visible in both system bar modes. Physical pen latency was not tested.
+
 ## [0.13.0] (2026-12-27)
 
 BooxUltimatum compares battery drain over two periods and shows the capacities Android reports. These readings use the existing log and battery broadcast without extra permissions or wakeups.

@@ -91,15 +91,17 @@ data class LauncherPrefs(
 )
 
 /** Launcher state on disk. Plain preferences: small, synchronous, and easy to back up later. */
-class LauncherStore(context: Context) {
+class LauncherStore(context: Context, page: HomePage? = null) {
+    // Appearance, hidden apps, wallpaper and indicators are shared. Each page owns its grid.
+    private val prefix = if (page == null || page.type == PageType.Original) "" else "page.${page.id}."
     private val prefs = context.getSharedPreferences("launcher", Context.MODE_PRIVATE)
 
     fun load(): LauncherPrefs = LauncherPrefs(
-        favourites = prefs.getString("favourites", null)?.let { s -> JSONArray(s).let { a -> (0 until a.length()).map { a.getString(it) } } } ?: emptyList(),
+        favourites = prefs.getString(prefix + "favourites", null)?.let { s -> JSONArray(s).let { a -> (0 until a.length()).map { a.getString(it) } } } ?: emptyList(),
         hidden = prefs.getStringSet("hidden", emptySet()).orEmpty().toSet(),
-        columns = prefs.getInt("columns", 5),
-        rows = prefs.getInt("rows", 4),
-        labels = prefs.getBoolean("labels", true),
+        columns = prefs.getInt(prefix + "columns", if (prefix.isEmpty()) 5 else 7),
+        rows = prefs.getInt(prefix + "rows", if (prefix.isEmpty()) 4 else 7),
+        labels = prefs.getBoolean(prefix + "labels", true),
         iconStyle = runCatching { IconStyle.valueOf(prefs.getString("icon_style", null) ?: "") }.getOrDefault(IconStyle.Original),
         sideButtons = prefs.getBoolean("side_buttons", true),
         fontFile = prefs.getString("font_file", null)?.takeIf { java.io.File(it).canRead() },
@@ -118,7 +120,7 @@ class LauncherStore(context: Context) {
         showWifiName = prefs.getBoolean("show_wifi_name", true),
         showBluetooth = prefs.getBoolean("show_bt", true),
         showBatteryPct = prefs.getBoolean("show_batt_pct", true),
-        folders = prefs.getString("folders", null)?.let { raw ->
+        folders = prefs.getString(prefix + "folders", null)?.let { raw ->
             runCatching {
                 val o = org.json.JSONObject(raw)
                 o.keys().asSequence().associateWith { id ->
@@ -133,17 +135,24 @@ class LauncherStore(context: Context) {
     )
 
     /** First-run seeding happens once; kept separate from [save] so settings written elsewhere never skip it. */
-    fun seeded() = prefs.getBoolean("seeded_v2", false)
+    fun seeded() = prefs.getBoolean(prefix + "seeded_v2", false)
 
-    fun markSeeded() = prefs.edit().putBoolean("seeded_v2", true).apply()
+    fun markSeeded() = prefs.edit().putBoolean(prefix + "seeded_v2", true).apply()
+
+    fun deleteCustom() {
+        require(prefix.isNotEmpty())
+        val editor = prefs.edit()
+        prefs.all.keys.filter { it.startsWith(prefix) }.forEach { editor.remove(it) }
+        editor.apply()
+    }
 
     fun save(p: LauncherPrefs) {
         prefs.edit()
-            .putString("favourites", JSONArray(p.favourites).toString())
+            .putString(prefix + "favourites", JSONArray(p.favourites).toString())
             .putStringSet("hidden", p.hidden)
-            .putInt("columns", p.columns)
-            .putInt("rows", p.rows)
-            .putBoolean("labels", p.labels)
+            .putInt(prefix + "columns", p.columns)
+            .putInt(prefix + "rows", p.rows)
+            .putBoolean(prefix + "labels", p.labels)
             .putString("icon_style", p.iconStyle.name)
             .putBoolean("side_buttons", p.sideButtons)
             .putString("font_file", p.fontFile)
@@ -161,7 +170,7 @@ class LauncherStore(context: Context) {
             .putBoolean("show_wifi_name", p.showWifiName)
             .putBoolean("show_bt", p.showBluetooth)
             .putBoolean("show_batt_pct", p.showBatteryPct)
-            .putString("folders", org.json.JSONObject().apply {
+            .putString(prefix + "folders", org.json.JSONObject().apply {
                 p.folders.values.forEach { f -> put(f.id, org.json.JSONObject().put("name", f.name).put("apps", JSONArray(f.apps))) }
             }.toString())
             .putString("drawer_sort", p.drawerSort.name)
@@ -249,9 +258,8 @@ class AppCatalog(private val context: Context) {
     private fun booxFunctions(): List<LaunchTarget> {
         val pm = context.packageManager
         val me = android.os.Process.myUserHandle()
-        fun main(action: String) = android.content.Intent("com.onyx.intent.action.MAIN_ACTIVITY").setPackage("com.onyx").putExtra("json", "{\"action\":\"$action\"}")
         val entries = listOf(
-            Triple("notes", app.booxultimatum.R.string.boox_fn_notes, main("OPEN_NOTE")) to "com.onyx.android.note",
+            Triple("notes", app.booxultimatum.R.string.boox_fn_notes, BooxNotes.libraryIntent()) to "com.onyx.android.note",
             Triple("library", app.booxultimatum.R.string.boox_fn_library, android.content.Intent("com.onyx.action.LIBRARY").setPackage("com.onyx")) to null,
             Triple("storage", app.booxultimatum.R.string.boox_fn_storage, android.content.Intent("com.onyx.action.STORAGE").setPackage("com.onyx")) to null,
             Triple("shop", app.booxultimatum.R.string.boox_fn_shop, android.content.Intent("com.onyx.action.SHOP").setPackage("com.onyx")) to null,

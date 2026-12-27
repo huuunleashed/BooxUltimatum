@@ -4,7 +4,7 @@
 
 **A suite of apps for the Boox Note Air6 C that needs no root: BooxUltimatum, with a home screen, a sleep screen designer, a battery doctor and reversible tweaks, and Nib, a drawing app that uses Boox's instant pen preview.**
 
-![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue) ![Status: public preview 0.13.0](https://img.shields.io/badge/status-public%20preview%200.13.0-orange) ![Android 11+](https://img.shields.io/badge/Android-11%2B-3ddc84) ![Tested on a Note Air6 C, firmware 4.3.1](https://img.shields.io/badge/tested%20on-Note%20Air6%20C%20%C2%B7%20FW%204.3.1-black)
+![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue) ![Status: public preview 0.14.0](https://img.shields.io/badge/status-public%20preview%200.14.0-orange) ![Android 11+](https://img.shields.io/badge/Android-11%2B-3ddc84) ![Tested on a Note Air6 C, firmware 4.3.1](https://img.shields.io/badge/tested%20on-Note%20Air6%20C%20%C2%B7%20FW%204.3.1-black)
 
 [**Website and technical guide**](https://huuunleashed.github.io/BooxUltimatum/) · [Tablets](DEVICES.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Report a bug or a finding](https://github.com/huuunleashed/BooxUltimatum/issues/new/choose)
 
@@ -18,7 +18,7 @@ The Note Air6 C is a good tablet with two common complaints. Independent reviews
 
 Nothing is flashed, and the bootloader stays locked. BooxUltimatum is one APK (an Android app file), and the apps that build on it, starting with Nib, install and uninstall on their own. Some features need more than the app alone. [How much access it needs](#how-much-access-it-needs) explains the levels: nothing at all, one-time permissions you grant from a computer with `adb` (Android's debugging tool), and Shizuku, a free helper app.
 
-> **Status: public preview (0.13.0).** BooxUltimatum runs daily on the maintainer's Note Air6 C (firmware 4.3.1, Android 16). Owners of six other Boox tablets have reported parts of it working, and [`DEVICES.md`](DEVICES.md) says what works on which tablet. Download it from [Releases](https://github.com/huuunleashed/BooxUltimatum/releases), and please report how it behaves on your tablet. From 0.5 on, BooxUltimatum can update itself and help you file a report from its Device page.
+> **Status: public preview (0.14.0).** BooxUltimatum runs daily on the maintainer's Note Air6 C (firmware 4.3.1, Android 16). Owners of six other Boox tablets have reported parts of it working, and [`DEVICES.md`](DEVICES.md) says what works on which tablet. Download it from [Releases](https://github.com/huuunleashed/BooxUltimatum/releases), and please report how it behaves on your tablet. From 0.5 on, BooxUltimatum can update itself and help you file a report from its Device page.
 
 ## What it does
 
@@ -46,9 +46,20 @@ From 0.3, Nib writes the way Boox's own apps do. This instant ink is still exper
   <img src="docs/screenshots/home-landscape.png" width="620" alt="BooxUltimatum home in landscape: widgets on the left, apps on the right">
 </p>
 
-BooxUltimatum home is a calm, paper-white home screen. Measured on a Note Air6 C, it uses about a third of the memory of the Boox home and no processor time when idle.
+BooxUltimatum home is a paper-white home screen. An earlier build used about a third of the memory of the Boox home on a Note Air6 C and no processor time when idle.
 
-- **Widgets:** clock, month, agenda, weather, battery, next alarm, a note, a Boox shelf (Library, Notes, Storage) and any app's widget, including Boox's own. Library covers are pixelated in these screenshots.
+Start with Reading, Study, Work and Drawing. Tap the pencil to open *Arrange home*. If you upgrade from an earlier home screen, your previous layout stays on a separate Home page.
+
+<p align="center"><img src="docs/screenshots/home-pages.png" width="620" alt="Drawing open in landscape, showing the sketchpad, a file shortcut and the row of apps"></p>
+
+- **Pages** lets you add, name, reorder, hide and restore pages. Choose an icon, then use *Choose apps* to fill the current page. Each page has its own apps, folders, grid and widgets.
+- **Add widget** offers 20 built-in choices on Boox. These include Continue reading, Continue writing, To-do, Sketchpad, Focus timer, Countdown, Daily habit, Counter, File shortcut, This week, Free space and Recent apps. Recent apps needs usage access. Agenda needs calendar access.
+- **Continue writing** follows the last notebook you opened in Boox Notes. Tap its name or preview to resume. Tap the bottom row to hide the name or preview. Locked or unavailable notebooks leave a shortcut to Boox Notes.
+- **Continue reading** follows the last local book NeoReader saved and shows your page when you return home. Tap the title to reopen it. Tap the page number for *Last opened* or *One book*. Existing pins stay on *One book*, where you can choose a document and keep a manual marker.
+- **Show cover** puts a local thumbnail beside the book title. Tap the page number to turn it off for that widget. Some tablets need Shizuku to read NeoReader’s thumbnails. If the image is unavailable, you still see the title and your place.
+- **Widget size** can be a third of a row, half a row or a full row where space allows. In landscape, put widgets above or beside the apps. Hide the system status bar and home keeps the time, Wi-Fi, Bluetooth and battery percentage visible.
+
+- **Other widgets** include a clock, month, agenda, weather, battery, next alarm, a note and a Boox shelf. You can also add widgets from other apps, including Boox’s own. Library covers are pixelated in these screenshots.
 - **Apps:** paged grids you turn with a swipe, folders, and icon shapes that remove the frame Boox draws into its own icons. Apps that Boox has frozen, which stops Android from starting them, are listed dimmed with a frozen tag. With Shizuku, tapping one unfreezes and opens it. BooxUltimatum freezes it again about a minute after you are back on the home screen, and when the tablet locks (checked on a Note Air6 C on 2026-10-12). Without Shizuku, you can turn such an app on in Boox's App Freeze page instead.
 - **The header:** shows the time, network, Bluetooth and battery, with 8 Wi-Fi and 8 battery designs to choose from, plus buttons for Boox Settings and BooxUltimatum.
 - **All apps:** includes the Boox functions that have no app icon of their own, sorted by name, colour or recent use.
@@ -184,7 +195,7 @@ Firmware 4.3 hides the Wireless debugging switch from Developer options, and the
 
 ## Install
 
-**From a release:** download `BooxUltimatum-0.13.0.apk` from this repository's [Releases](https://github.com/huuunleashed/BooxUltimatum/releases) page, allow your browser or file manager to install apps, and open it. The Access page shows what each level unlocks and the exact commands for it. Releases are signed with the project's own key, so later releases update it in place. BooxUltimatum's Suite page installs Nib for you. You can also download `Nib-0.6.2.apk` from the same page, where Nib's releases are tagged `nib-v…`.
+**From a release:** download `BooxUltimatum-0.14.0.apk` from this repository's [Releases](https://github.com/huuunleashed/BooxUltimatum/releases) page, allow your browser or file manager to install apps, and open it. The Access page shows what each level unlocks and the exact commands for it. Releases are signed with the project's own key, so later releases update it in place. BooxUltimatum's Suite page installs Nib for you. You can also download `Nib-0.6.2.apk` from the same page, where Nib's releases are tagged `nib-v…`.
 
 **If the app won't open after you install it,** Boox's *Freeze new apps* has frozen it. Turn it back on in Android Settings › Apps › BooxUltimatum with *Enable*, and turn off its switch on Boox Settings › App Freeze. Turning *Freeze new apps* off there stops it happening to the next app you install, Nib included.
 
@@ -365,6 +376,7 @@ No dates are promised. This is a spare-time project, and each release ships when
   - A Language row in BooxUltimatum and in Nib, the tablet's language by default and the app's own choice kept for each app, and the app's languages listed in Android's own App languages screen on Android 13 and later.
   - A Simplified Chinese and a Vietnamese translation of the whole suite: the hub, Nib, the shared kit and the updater.
   - A check that keeps a translation honest: every string present, the values in a string unchanged, and the plural forms the language has.
+- **0.14.0, customise home pages and widgets, resume books in NeoReader and return to notebooks in Boox Notes (released 2026-12-27)**
 - **0.13.0, compare battery drain and see the capacities Android reports (released 2026-12-27)**
 - **Nib 0.6.2, safer handling of shared pen settings (released 2026-12-27)**
 - **Nib 0.6.1, a light stroke previews as light as it draws (released 2026-11-01)**

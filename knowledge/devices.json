@@ -114,6 +114,26 @@
           }
         },
         {
+          "name": "Home pages and compact widgets",
+          "tier": "T0",
+          "cells": {"na6c": ["p", "Checked with a local 0.14.0 test build on firmware 4.3.1. Added, renamed, moved and deleted a page. Rotated a sketch and restored a counter. Physical pen strokes still need a check."]}
+        },
+        {
+          "name": "Continue reading with NeoReader",
+          "tier": "T0",
+          "cells": {"na6c": ["v", "On firmware 4.3.1 with NeoReader 39264, Last opened in 0.14.0-test.3 followed a local EPUB and PDF without a picker. Both reopened on the saved page. The earlier test build kept a separate manual marker."]}
+        },
+        {
+          "name": "Book cover in Continue reading",
+          "tier": "T0 / T2",
+          "cells": {"na6c": ["v", "On firmware 4.3.1 with NeoReader 39264, a local PDF and EPUB showed their own covers. A pinned book kept its cover with a manual page marker. Shizuku was available during the check. Without it, access to cached covers is unverified."]}
+        },
+        {
+          "name": "Continue writing with Boox Notes",
+          "tier": "T0",
+          "cells": {"na6c": ["v", "On firmware 4.3.1 with Notes 46313, the local 0.14.0-test.5 build followed two test notebooks, showed a preview in both orientations and reopened the saved page. Protected folders were checked in unit tests only."]}
+        },
+        {
           "name": "Boox shelf and Boox functions",
           "tier": "T0",
           "cells": {"na6c": "v", "other": "n"}

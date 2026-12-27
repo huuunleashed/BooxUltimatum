@@ -115,6 +115,8 @@ fun LauncherScreen(
             chooser != null -> model.folderChooser.value = null
             selected != null -> model.selected.value = null
             openFolder != null -> model.openFolder.value = null
+            overlay == Overlay.Widget -> model.overlay.value = model.returnTo
+            overlay == Overlay.Pages || overlay == Overlay.Pins -> model.overlay.value = Overlay.Edit
             overlay == Overlay.WidgetPicker -> model.overlay.value = Overlay.Edit
             overlay != Overlay.None -> model.overlay.value = Overlay.None
         }
@@ -133,6 +135,9 @@ fun LauncherScreen(
         val insets = if (overlay == Overlay.None) WindowInsets.systemBars.union(WindowInsets.displayCutout) else WindowInsets.safeDrawing
         Box(Modifier.fillMaxSize().then(if (overlay == Overlay.None) Modifier else Modifier.background(Ink.Paper)).windowInsetsPadding(insets)) {
             when (overlay) {
+                Overlay.Pages -> PageManager(model)
+                Overlay.Pins -> PagePins(model)
+                Overlay.Widget -> WidgetPanel(model)
                 Overlay.None -> androidx.compose.runtime.CompositionLocalProvider(LocalLabelInk provides labelInkFor(prefs.wallMode, model.backdropLum.value)) {
                     Home(model, onRequestCalendar, onOpenApp)
                 }
@@ -160,7 +165,7 @@ fun LauncherScreen(
                 TopPanel(Modifier.align(Alignment.TopCenter)) {
                     when (e) {
                         Entry.City -> CityPicker(model.weather) { closeEntry() }
-                        Entry.Note -> NoteEditor(model.widgetStore) { closeEntry() }
+                        Entry.Note -> model.editingWidget.value?.let { NoteEditor(model.widgetStore, it.id) { closeEntry() } }
                     }
                 }
             }
@@ -206,15 +211,24 @@ private fun Home(model: LauncherModel, onRequestCalendar: () -> Unit, onOpenApp:
     val widgets by model.widgets
     Column(Modifier.fillMaxSize().padding(horizontal = Space.xl, vertical = Space.l)) {
         Header(model, onOpenApp)
-        Spacer(Modifier.height(Space.l))
+        Spacer(Modifier.height(Space.m))
+        PageTabs(model)
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val bodyH = maxHeight
             val bodyW = maxWidth
             Box(Modifier.fillMaxSize()) {
-                // Landscape puts widgets and apps side by side: stacked, the widgets would leave the apps a single row.
-                if (bodyW > bodyH && widgets.isNotEmpty()) {
+                val section = model.book.value.selected
+                val beside = when (section.position) {
+                    ShelfPosition.Above -> false
+                    ShelfPosition.Beside -> true
+                    ShelfPosition.Auto -> section.type == PageType.Original || packRows(widgets).size > 1 ||
+                        widgets.any { it.kind == WidgetKind.System || it.extra > 1 }
+                }
+                if (beside && bodyW > bodyH && bodyW >= 820.dp && widgets.isNotEmpty()) {
                     Row(Modifier.fillMaxSize()) {
-                        WidgetShelf(model, fitShelf(model, bodyH), onRequestCalendar, onOpenApp, Modifier.weight(1.1f))
+                        val left = if (section.type == PageType.Original) 1.1f else 0.73f
+                        val shelfWidth = (bodyW - Space.xl) * (left / (1f + left))
+                        WidgetShelf(model, fitShelf(model, bodyH, shelfWidth), onRequestCalendar, Modifier.weight(left))
                         Spacer(Modifier.width(Space.xl))
                         Column(Modifier.weight(1f).fillMaxHeight()) {
                             AppPages(model, items, Modifier.weight(1f).fillMaxWidth())
@@ -225,10 +239,11 @@ private fun Home(model: LauncherModel, onRequestCalendar: () -> Unit, onOpenApp:
                     val cols = gridColumns(prefs.columns, bodyW)
                     val cellH = cellHeight(iconSize(bodyW / cols), prefs.labels)
                     // Widgets take what is left after one row of apps and the footer, so neither is ever pushed off the screen.
-                    val shelf = fitShelf(model, bodyH - cellH - FooterHeight - Space.l)
+                    val reserved = if (model.book.value.selected.type == PageType.Original || bodyH < 525.dp) 1 else 2
+                    val shelf = fitShelf(model, bodyH - cellH * reserved - FooterHeight - Space.l, bodyW)
                     Column(Modifier.fillMaxSize()) {
                         if (shelf.isNotEmpty()) {
-                            WidgetShelf(model, shelf, onRequestCalendar, onOpenApp, Modifier.fillMaxWidth())
+                            WidgetShelf(model, shelf, onRequestCalendar, Modifier.fillMaxWidth())
                             Spacer(Modifier.height(Space.l))
                         }
                         AppPages(model, items, Modifier.weight(1f).fillMaxWidth())
@@ -260,9 +275,11 @@ private fun AppPages(model: LauncherModel, items: List<HomeItem>, modifier: Modi
         if (model.pages.intValue != pages) model.pages.intValue = pages
         val page = model.page.intValue.coerceIn(0, pages - 1)
         if (model.page.intValue != page) model.page.intValue = page
-        if (items.isEmpty()) Paragraph(stringResource(R.string.l_empty_home), color = Ink.Legend)
-        else Box(Modifier.fillMaxSize().swipePages(page, pages) { model.page.intValue = it }) {
-            Grid(model, items.drop(page * perPage).take(perPage), cols, icon, cellH)
+        val spaces = model.book.value.visible
+        val at = spaces.indexOf(model.book.value.selected)
+        Box(Modifier.fillMaxSize().swipePages(page + at, pages + spaces.lastIndex) { model.turn(it - page - at) }) {
+            if (items.isEmpty()) Key(stringResource(R.string.hp_choose_apps), onClick = { model.overlay.value = Overlay.Pins })
+            else Grid(model, items.drop(page * perPage).take(perPage), cols, icon, cellH)
         }
     }
 }
@@ -290,11 +307,14 @@ private fun Modifier.swipePages(page: Int, pages: Int, onPage: (Int) -> Unit): M
 private fun HomeFooter(model: LauncherModel, pinned: Int) {
     Row(Modifier.padding(top = Space.m).fillMaxWidth().onBackdrop(model), verticalAlignment = Alignment.CenterVertically) {
         val pages = model.pages.intValue
-        IconKey(app.booxultimatum.kit.ui.Glyphs.ChevronLeft, stringResource(app.booxultimatum.kit.ui.R.string.action_previous), onClick = { model.page.intValue = (model.page.intValue - 1).coerceAtLeast(0) }, enabled = model.page.intValue > 0)
+        val book by model.book
+        val at = book.visible.indexOf(book.selected)
+        IconKey(app.booxultimatum.kit.ui.Glyphs.ChevronLeft, stringResource(app.booxultimatum.kit.ui.R.string.action_previous), onClick = { model.turn(-1) }, enabled = at > 0 || model.page.intValue > 0)
         val off = model.widgetsOffscreen.intValue
         Column(Modifier.weight(1f).padding(horizontal = Space.s), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                stringResource(R.string.l_page_of, model.page.intValue + 1, pages) + "  ·  " + stringResource(R.string.l_pinned, pinned),
+                (if (pages > 1) stringResource(R.string.l_page_of, model.page.intValue + 1, pages) else book.selected.label(LocalContext.current)) +
+                    "  ·  " + pluralStringResource(R.plurals.hp_pins, pinned, pinned),
                 style = MaterialTheme.typography.labelLarge, color = Ink.Legend, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (off > 0) Text(
@@ -302,7 +322,7 @@ private fun HomeFooter(model: LauncherModel, pinned: Int) {
                 style = MaterialTheme.typography.labelSmall, color = Ink.Legend, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
-        IconKey(app.booxultimatum.kit.ui.Glyphs.ChevronRight, stringResource(app.booxultimatum.kit.ui.R.string.action_next), onClick = { model.page.intValue = (model.page.intValue + 1).coerceAtMost(pages - 1) }, enabled = model.page.intValue < pages - 1)
+        IconKey(app.booxultimatum.kit.ui.Glyphs.ChevronRight, stringResource(app.booxultimatum.kit.ui.R.string.action_next), onClick = { model.turn(1) }, enabled = at < book.visible.lastIndex || model.page.intValue < pages - 1)
         Spacer(Modifier.size(Space.m))
         IconKey(app.booxultimatum.kit.ui.Glyphs.AllApps, stringResource(R.string.l_all_apps), primary = true, onClick = { model.overlay.value = Overlay.Drawer })
     }
@@ -317,45 +337,55 @@ private fun Header(model: LauncherModel, onOpenApp: () -> Unit) {
     val ind by model.indicators
     fun open(action: String) = runCatching { context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     val p = model.prefs.value
-    Row(Modifier.onBackdrop(model), verticalAlignment = Alignment.CenterVertically) {
-        // Boox blanks the status bar's icons over non-Boox apps, so the header carries the time as well.
-        if (p.showTime) {
-            Text(android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now)), style = MaterialTheme.typography.titleLarge)
-            if (p.showDate) Text("  ·  ", style = MaterialTheme.typography.titleLarge, color = Ink.Legend)
+    BoxWithConstraints(Modifier.fillMaxWidth().onBackdrop(model)) {
+        val withLabels = p.indicatorStyle != IndicatorStyle.Glyphs
+        val narrow = maxWidth < (if (withLabels) 960.dp else 760.dp)
+        val compact = narrow || LocalDensity.current.fontScale > 1.2f
+        val force = !p.statusBar
+        @Composable fun actions() {
+            IconKey(app.booxultimatum.kit.ui.Glyphs.Gear, stringResource(R.string.l_settings_boox), onClick = { BooxIntents.openSettings(context) })
+            Spacer(Modifier.size(Space.s))
+            IconKey(app.booxultimatum.kit.ui.Glyphs.Mark, stringResource(R.string.l_open_hub), onClick = onOpenApp)
+            Spacer(Modifier.size(Space.s))
+            IconKey(app.booxultimatum.kit.ui.Glyphs.Pencil, stringResource(R.string.l_edit_home), onClick = { model.overlay.value = Overlay.Edit })
         }
-        Text(
-            if (p.showDate) android.text.format.DateFormat.format(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM"), now).toString() else "",
-            style = MaterialTheme.typography.titleLarge,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        val style = p.indicatorStyle
-        if (p.showWifi) {
-            val wifiLabel = when {
-                ind.wifiConnected && p.showWifiName && ind.ssid != null -> ind.ssid!!
-                ind.wifiConnected -> stringResource(R.string.ind_wifi_connected)
-                ind.wifiOn -> stringResource(R.string.ind_wifi_on)
-                else -> stringResource(R.string.ind_wifi_off)
+        @Composable fun indicators() {
+            val style = if (compact) IndicatorStyle.Glyphs else p.indicatorStyle
+            if (force || p.showWifi) {
+                val wifiLabel = when {
+                    ind.wifiConnected && p.showWifiName && ind.ssid != null -> ind.ssid!!
+                    ind.wifiConnected -> stringResource(R.string.ind_wifi_connected)
+                    ind.wifiOn -> stringResource(R.string.ind_wifi_on)
+                    else -> stringResource(R.string.ind_wifi_off)
+                }
+                // Keep the network name out of the compact row.
+                IndicatorItem(style, wifiLabel, ind.wifiConnected, glyph = { StatusGlyphs.Wifi(ind.wifiOn, ind.wifiConnected, ind.wifiLevel, p.wifiGlyph) }, alwaysText = !compact && p.showWifiName && ind.ssid != null && ind.wifiConnected) {
+                    open(Settings.Panel.ACTION_WIFI)
+                }
             }
-            // A network name is information, so it shows beside the symbol in every style.
-            IndicatorItem(style, wifiLabel, ind.wifiConnected, glyph = { StatusGlyphs.Wifi(ind.wifiOn, ind.wifiConnected, ind.wifiLevel, p.wifiGlyph) }, alwaysText = p.showWifiName && ind.ssid != null && ind.wifiConnected) {
-                open(Settings.Panel.ACTION_WIFI)
+            if (force || p.showBluetooth) IndicatorItem(style, stringResource(if (ind.bluetooth) R.string.ind_bt_on else R.string.ind_bt_off), ind.bluetooth, glyph = { StatusGlyphs.Bluetooth(ind.bluetooth) }) {
+                open(Settings.ACTION_BLUETOOTH_SETTINGS)
+            }
+            if (ind.airplane) IndicatorItem(style, stringResource(R.string.ind_airplane), true, glyph = { StatusGlyphs.Airplane() }) { open(Settings.ACTION_AIRPLANE_MODE_SETTINGS) }
+            if (ind.dnd) IndicatorItem(style, stringResource(R.string.ind_dnd), true, glyph = { StatusGlyphs.Dnd() }) { open("android.settings.ZEN_MODE_SETTINGS") }
+            battery?.let { b ->
+                IndicatorItem(style, "${b.levelPct} %", b.charging, glyph = { StatusGlyphs.Battery(b.levelPct, b.charging, p.batteryGlyph) }, alwaysText = force || p.showBatteryPct) { open(Intent.ACTION_POWER_USAGE_SUMMARY) }
             }
         }
-        if (p.showBluetooth) IndicatorItem(style, stringResource(if (ind.bluetooth) R.string.ind_bt_on else R.string.ind_bt_off), ind.bluetooth, glyph = { StatusGlyphs.Bluetooth(ind.bluetooth) }) {
-            open(Settings.ACTION_BLUETOOTH_SETTINGS)
+        Column {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                val time = if (p.showTime || force) android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now)) else ""
+                val date = if (p.showDate) android.text.format.DateFormat.format(android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM"), now).toString() else ""
+                Text(listOf(time, date).filter { it.isNotEmpty() }.joinToString("  ·  "), style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (!compact) {
+                    indicators()
+                    Spacer(Modifier.width(Space.s))
+                }
+                actions()
+            }
+            if (compact) FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { indicators() }
         }
-        if (ind.airplane) IndicatorItem(style, stringResource(R.string.ind_airplane), true, glyph = { StatusGlyphs.Airplane() }) { open(Settings.ACTION_AIRPLANE_MODE_SETTINGS) }
-        if (ind.dnd) IndicatorItem(style, stringResource(R.string.ind_dnd), true, glyph = { StatusGlyphs.Dnd() }) { open("android.settings.ZEN_MODE_SETTINGS") }
-        battery?.let { b ->
-            IndicatorItem(style, "${b.levelPct} %", b.charging, glyph = { StatusGlyphs.Battery(b.levelPct, b.charging, p.batteryGlyph) }, alwaysText = p.showBatteryPct) { open(Intent.ACTION_POWER_USAGE_SUMMARY) }
-        }
-        Spacer(Modifier.size(Space.s))
-        IconKey(app.booxultimatum.kit.ui.Glyphs.Gear, stringResource(R.string.l_settings_boox), onClick = { BooxIntents.openSettings(context) })
-        Spacer(Modifier.size(Space.s))
-        IconKey(app.booxultimatum.kit.ui.Glyphs.Mark, stringResource(R.string.l_open_hub), onClick = onOpenApp)
-        Spacer(Modifier.size(Space.s))
-        IconKey(app.booxultimatum.kit.ui.Glyphs.Pencil, stringResource(R.string.l_edit_home), onClick = { model.overlay.value = Overlay.Edit })
     }
 }
 
@@ -363,14 +393,14 @@ private fun Header(model: LauncherModel, onOpenApp: () -> Unit) {
 @Composable
 private fun IndicatorItem(style: IndicatorStyle, label: String, on: Boolean, glyph: @Composable () -> Unit, alwaysText: Boolean = false, onClick: () -> Unit) {
     Row(
-        Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClickLabel = label, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 8.dp)
+        Modifier.clip(RoundedCornerShape(50)).clickable(role = Role.Button, onClickLabel = label, onClick = onClick).heightIn(min = 48.dp).widthIn(min = 48.dp).padding(horizontal = 8.dp)
             .androidxSemantics(label),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when (style) {
-            IndicatorStyle.Text -> { Lamp(on, size = 12.dp); Spacer(Modifier.size(6.dp)); Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
-            IndicatorStyle.Glyphs -> { glyph(); if (alwaysText) { Spacer(Modifier.size(6.dp)); Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1) } }
-            IndicatorStyle.GlyphsAndText -> { glyph(); Spacer(Modifier.size(6.dp)); Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1) }
+            IndicatorStyle.Text -> { Lamp(on, size = 12.dp); Spacer(Modifier.size(6.dp)); Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 132.dp)) }
+            IndicatorStyle.Glyphs -> { glyph(); if (alwaysText) { Spacer(Modifier.size(6.dp)); Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 132.dp)) } }
+            IndicatorStyle.GlyphsAndText -> { glyph(); Spacer(Modifier.size(6.dp)); Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 132.dp)) }
         }
     }
 }
@@ -423,7 +453,7 @@ private fun Grid(model: LauncherModel, items: List<HomeItem>, cols: Int, icon: D
 }
 
 @Composable
-private fun AppIcon(model: LauncherModel, t: LaunchTarget, size: Dp) {
+internal fun AppIcon(model: LauncherModel, t: LaunchTarget, size: Dp) {
     val prefs by model.prefs
     val px = with(LocalDensity.current) { size.roundToPx() }
     val bmp = remember(t.key, px, prefs.iconStyle, prefs.iconShape, model.apps.value) {
@@ -592,9 +622,9 @@ private class ShelfRow(val widgets: List<WidgetSpec>, val height: Dp)
  * a smaller widget further down still shows; how many were left out is kept for Edit and the footer to mention.
  */
 @Composable
-private fun fitShelf(model: LauncherModel, budget: Dp): List<ShelfRow> {
+private fun fitShelf(model: LauncherModel, budget: Dp, width: Dp): List<ShelfRow> {
     val widgets by model.widgets
-    val rows = remember(widgets) { packRows(widgets) }
+    val rows = remember(widgets, width) { packRows(widgets.map { fitWidth(it, width) }) }
     val preferred = rows.map { row -> row.maxOf { heightOf(model, it) } }
     // Extra height is a wish, standard height a need: a row gives up its extra steps before it gives up its place.
     val least = rows.map { row -> row.maxOf { heightOf(model, it, allowTaller = false) } }
@@ -616,7 +646,7 @@ private fun fitShelf(model: LauncherModel, budget: Dp): List<ShelfRow> {
 }
 
 @Composable
-private fun WidgetShelf(model: LauncherModel, rows: List<ShelfRow>, onRequestCalendar: () -> Unit, onOpenApp: () -> Unit, modifier: Modifier) {
+private fun WidgetShelf(model: LauncherModel, rows: List<ShelfRow>, onRequestCalendar: () -> Unit, modifier: Modifier) {
     if (rows.isEmpty()) return
     BoxWithConstraints(modifier) {
         val full = maxWidth
@@ -625,27 +655,45 @@ private fun WidgetShelf(model: LauncherModel, rows: List<ShelfRow>, onRequestCal
                 val row = r.widgets
                 val h = r.height
                 Row(Modifier.fillMaxWidth().height(h), horizontalArrangement = Arrangement.spacedBy(Space.m)) {
+                    val units = row.sumOf { widgetUnits(it.span) }
                     row.forEach { w ->
-                        val width = if (w.span == 2) full else (full - Space.m) / 2
-                        WidgetCell(model, w, Modifier.weight(w.span.toFloat()).height(h), width, h, onRequestCalendar, onOpenApp)
+                        val weight = widgetUnits(w.span)
+                        val width = (full + Space.m) * (weight / 6f) - Space.m
+                        androidx.compose.runtime.key(w.id) {
+                            WidgetCell(model, w, Modifier.weight(weight.toFloat()).height(h), width, h, onRequestCalendar)
+                        }
                     }
-                    if (row.size == 1 && row[0].span == 1) Spacer(Modifier.weight(1f))
+                    if (units < 6) Spacer(Modifier.weight((6 - units).toFloat()))
                 }
             }
         }
     }
 }
 
-private fun packRows(list: List<WidgetSpec>): List<List<WidgetSpec>> {
+/** A narrow landscape shelf can fit fewer columns. Do not overwrite the owner's preferred width. */
+internal fun fitWidth(widget: WidgetSpec, width: Dp): WidgetSpec = when {
+    width < 440.dp || widget.kind == WidgetKind.Boox -> widget.copy(span = 2)
+    width < 675.dp && widget.span == 3 -> widget.copy(span = 1)
+    else -> widget
+}
+
+internal fun widgetUnits(span: Int) = when (span) { 3 -> 2; 2 -> 6; else -> 3 }
+
+internal fun packRows(list: List<WidgetSpec>): List<List<WidgetSpec>> {
     val rows = mutableListOf<List<WidgetSpec>>()
-    var pending: WidgetSpec? = null
-    list.forEach { w ->
-        if (w.span == 2) {
-            pending?.let { rows += listOf(it); pending = null }
-            rows += listOf(w)
-        } else if (pending == null) pending = w else { rows += listOf(pending!!, w); pending = null }
+    var row = mutableListOf<WidgetSpec>()
+    var used = 0
+    for (widget in list) {
+        val width = widgetUnits(widget.span)
+        if (used + width > 6) {
+            rows.add(row)
+            row = mutableListOf()
+            used = 0
+        }
+        row.add(widget)
+        used += width
     }
-    pending?.let { rows += listOf(it) }
+    if (row.isNotEmpty()) rows.add(row)
     return rows
 }
 
@@ -659,11 +707,11 @@ private fun heightOf(model: LauncherModel, w: WidgetSpec, allowTaller: Boolean =
         (min * 1.4f + 16.dp).coerceIn(140.dp, 520.dp)
     }
     val steps = if (allowTaller) w.extra else minOf(w.extra, 0)
-    return (base + WidgetSpec.HEIGHT_STEP * steps).coerceIn(80.dp, 900.dp)
+    return (base + WidgetSpec.HEIGHT_STEP * steps).coerceIn(minWidgetHeight(w.kind), 900.dp)
 }
 
 @Composable
-private fun WidgetCell(model: LauncherModel, w: WidgetSpec, modifier: Modifier, width: Dp, height: Dp, onRequestCalendar: () -> Unit, onOpenApp: () -> Unit) {
+private fun WidgetCell(model: LauncherModel, w: WidgetSpec, modifier: Modifier, width: Dp, height: Dp, onRequestCalendar: () -> Unit) {
     val now by model.now
     val wide = w.span == 2
     // Paper behind every widget, so each stays legible over a wallpaper.
@@ -671,13 +719,14 @@ private fun WidgetCell(model: LauncherModel, w: WidgetSpec, modifier: Modifier, 
     when (w.kind) {
         WidgetKind.Clock -> ClockWidget(now, wide, m)
         WidgetKind.Calendar -> CalendarWidget(now, m)
-        WidgetKind.Agenda -> AgendaWidget(now, m, onRequestCalendar)
+        WidgetKind.Agenda -> AgendaWidget(now, m, onRequestCalendar, model.visibleKey.intValue)
         WidgetKind.Weather -> WeatherWidget(model.weather, model.visibleKey.intValue, wide, m) { model.entry.value = Entry.City }
-        WidgetKind.Battery -> BatteryWidget(model.battery.value, m, onOpenApp)
+        WidgetKind.Battery -> HomeBattery(model, height, m)
         WidgetKind.Alarm -> AlarmWidget(now, m)
-        WidgetKind.Note -> NoteWidget(model.widgetStore, model.visibleKey.intValue, m) { model.entry.value = Entry.Note }
+        WidgetKind.Note -> NoteWidget(model.widgetStore, w.id, model.visibleKey.intValue, m) { model.editingWidget.value = w; model.entry.value = Entry.Note }
         WidgetKind.Boox -> BooxWidget(m)
         WidgetKind.System -> SystemWidget(model.host, w.appWidgetId, width.value.toInt(), height.value.toInt(), m)
+        else -> NativeWidget(model, w, m, height)
     }
 }
 
@@ -763,7 +812,7 @@ private fun Drawer(model: LauncherModel) {
 private val ListRowHeight = 76.dp
 
 /** The last time each package was in the foreground over the past 60 days, from Android's usage stats. */
-private fun recentUse(context: android.content.Context): Map<String, Long> = runCatching {
+internal fun recentUse(context: android.content.Context): Map<String, Long> = runCatching {
     val usm = context.getSystemService(android.app.usage.UsageStatsManager::class.java)
     val now = System.currentTimeMillis()
     usm.queryAndAggregateUsageStats(now - 60L * 24 * 3600 * 1000, now).mapValues { it.value.lastTimeUsed }
@@ -886,9 +935,23 @@ private fun EditHome(model: LauncherModel, onOpenApp: () -> Unit, onOpenAppearan
             Spacer(Modifier.height(Space.xl))
         }
         item {
+            Plate(model.book.value.selected.label(context)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
+                    Key(stringResource(R.string.hp_pages), onClick = { model.overlay.value = Overlay.Pages })
+                    Key(stringResource(R.string.hp_choose_apps), onClick = { model.overlay.value = Overlay.Pins })
+                    Key(stringResource(R.string.l_add_widget), onClick = { model.overlay.value = Overlay.WidgetPicker })
+                }
+            }
+            Spacer(Modifier.height(Space.l))
             Plate(stringResource(R.string.l_grid)) {
+                Choice(stringResource(R.string.hp_landscape), listOf(
+                    stringResource(R.string.hp_auto) to ShelfPosition.Auto,
+                    stringResource(R.string.hp_above) to ShelfPosition.Above,
+                    stringResource(R.string.hp_beside) to ShelfPosition.Beside,
+                ), model.book.value.selected.position) { position -> model.changeBook(model.book.value.arrange(position)) }
                 Stepper(stringResource(R.string.l_columns), prefs.columns, 3..8) { v -> model.update { it.copy(columns = v) } }
                 Stepper(stringResource(R.string.l_rows), prefs.rows, 2..8) { v -> model.update { it.copy(rows = v) } }
+                Choice(stringResource(R.string.l_labels), listOf(stringResource(R.string.l_on) to true, stringResource(R.string.l_off) to false), prefs.labels) { v -> model.update { it.copy(labels = v) } }
                 Text(stringResource(R.string.l_rows_note), style = MaterialTheme.typography.bodySmall, color = Ink.Legend)
             }
             Spacer(Modifier.height(Space.xl))
@@ -900,7 +963,7 @@ private fun EditHome(model: LauncherModel, onOpenApp: () -> Unit, onOpenAppearan
                     listOf(stringResource(R.string.l_status_show) to true, stringResource(R.string.l_status_hide) to false),
                     prefs.statusBar,
                 ) { v -> model.update { it.copy(statusBar = v) }; onWindowChanged() }
-                Text(stringResource(R.string.l_status_note), style = MaterialTheme.typography.bodySmall, color = Ink.Legend)
+                Text(stringResource(R.string.hp_status_hint), style = MaterialTheme.typography.bodySmall, color = Ink.Legend)
                 Choice(stringResource(R.string.l_side_buttons), listOf(stringResource(R.string.l_on) to true, stringResource(R.string.l_off) to false), prefs.sideButtons) { v -> model.update { it.copy(sideButtons = v) } }
                 Spacer(Modifier.height(Space.m))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -919,21 +982,27 @@ private fun EditHome(model: LauncherModel, onOpenApp: () -> Unit, onOpenAppearan
                 }
                 widgets.forEachIndexed { i, w ->
                     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                        Text(widgetName(model, w), style = MaterialTheme.typography.titleMedium)
+                        val title = if (w.kind in editableCards) model.cards.read(w.id).title else ""
+                        Text(listOf(widgetName(model, w), title).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.titleMedium)
                         val height = when {
                             w.extra > 0 -> pluralStringResource(R.plurals.l_height_taller, w.extra, w.extra)
                             w.extra < 0 -> pluralStringResource(R.plurals.l_height_shorter, -w.extra, -w.extra)
                             else -> stringResource(R.string.l_height_standard)
                         }
-                        Text(stringResource(if (w.span == 2) R.string.l_wide else R.string.l_half) + "  ·  " + height, style = MaterialTheme.typography.bodySmall, color = Ink.Legend)
+                        Text(stringResource(when (w.span) { 2 -> R.string.l_wide; 3 -> R.string.hp_third; else -> R.string.l_half }) + "  ·  " + height, style = MaterialTheme.typography.bodySmall, color = Ink.Legend)
                         Spacer(Modifier.height(Space.s))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalArrangement = Arrangement.spacedBy(Space.s)) {
                             Key(stringResource(R.string.l_earlier), enabled = i > 0, onClick = { model.setWidgets(widgets.toMutableList().apply { add(i - 1, removeAt(i)) }) })
                             Key(stringResource(R.string.l_later), enabled = i < widgets.size - 1, onClick = { model.setWidgets(widgets.toMutableList().apply { add(i + 1, removeAt(i)) }) })
-                            Key(stringResource(if (w.span == 2) R.string.l_make_half else R.string.l_make_wide), onClick = {
-                                model.setWidgets(widgets.map { if (it.id == w.id) it.copy(span = 3 - it.span) else it })
-                            })
-                            Key(stringResource(R.string.l_shorter), enabled = w.extra > WidgetSpec.EXTRA_RANGE.first, onClick = {
+                            if (w.kind != WidgetKind.Boox) {
+                                listOf(3 to R.string.hp_third, 1 to R.string.l_half, 2 to R.string.l_wide).forEach { (size, name) ->
+                                    Key(stringResource(name), primary = w.span == size, onClick = {
+                                        model.setWidgets(widgets.map { if (it.id == w.id) it.copy(span = size) else it })
+                                    })
+                                }
+                            }
+                            if (w.kind in editableCards) Key(stringResource(R.string.hp_configure), onClick = { model.openWidget(w) })
+                            Key(stringResource(R.string.l_shorter), enabled = w.extra > WidgetSpec.EXTRA_RANGE.first && (w.kind == WidgetKind.System || widgetHeight(w.kind) + WidgetSpec.HEIGHT_STEP * w.extra > minWidgetHeight(w.kind)), onClick = {
                                 model.setWidgets(widgets.map { if (it.id == w.id) it.copy(extra = it.extra - 1) else it })
                             })
                             Key(stringResource(R.string.l_taller), enabled = w.extra < WidgetSpec.EXTRA_RANGE.last, onClick = {
@@ -985,7 +1054,7 @@ private fun widgetName(model: LauncherModel, w: WidgetSpec): String {
     }
 }
 
-private fun builtinName(k: WidgetKind) = when (k) {
+internal fun builtinName(k: WidgetKind) = when (k) {
     WidgetKind.Clock -> R.string.w_clock
     WidgetKind.Calendar -> R.string.w_calendar
     WidgetKind.Agenda -> R.string.w_agenda
@@ -995,6 +1064,7 @@ private fun builtinName(k: WidgetKind) = when (k) {
     WidgetKind.Note -> R.string.w_note
     WidgetKind.Boox -> R.string.w_boox
     WidgetKind.System -> R.string.w_system
+    else -> nativeInfo(k).first
 }
 
 private fun builtinBlurb(k: WidgetKind) = when (k) {
@@ -1007,6 +1077,7 @@ private fun builtinBlurb(k: WidgetKind) = when (k) {
     WidgetKind.Note -> R.string.wb_note
     WidgetKind.Boox -> R.string.wb_boox
     WidgetKind.System -> R.string.wb_clock
+    else -> nativeInfo(k).second
 }
 
 private data class ProviderGroup(val pkg: String, val label: String, val providers: List<android.appwidget.AppWidgetProviderInfo>)
@@ -1030,16 +1101,32 @@ private fun WidgetPicker(model: LauncherModel, onAddSystemWidget: (android.appwi
                 Key(stringResource(R.string.l_close), onClick = { model.overlay.value = Overlay.Edit })
             }
             Spacer(Modifier.height(Space.xl))
+            val archived = remember(model.widgetStore) { model.widgetStore.removed() }
+            if (archived.isNotEmpty()) {
+                Plate(stringResource(R.string.hw_removed)) {
+                    archived.forEach { w ->
+                        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(model.cards.read(w.id).title.ifBlank { widgetName(model, w) }, style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Key(stringResource(R.string.hw_restore), onClick = {
+                                model.restoreWidget(w)
+                                model.overlay.value = Overlay.Edit
+                            })
+                        }
+                    }
+                }
+                Spacer(Modifier.height(Space.l))
+            }
             Plate(stringResource(R.string.l_builtin_widgets)) {
-                listOf(WidgetKind.Boox, WidgetKind.Clock, WidgetKind.Calendar, WidgetKind.Agenda, WidgetKind.Weather, WidgetKind.Battery, WidgetKind.Alarm, WidgetKind.Note)
-                    .filter { it != WidgetKind.Boox || app.booxultimatum.kit.core.Tablet.current(context).isBoox }.forEach { k ->
+                WidgetKind.entries.filterNot { it == WidgetKind.System }
+                    .filter { (it != WidgetKind.Boox && it != WidgetKind.Writing) || app.booxultimatum.kit.core.Tablet.current(context).isBoox }.forEach { k ->
                     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).padding(end = Space.m)) {
                             Text(stringResource(builtinName(k)), style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(builtinBlurb(k)), style = MaterialTheme.typography.bodyMedium, color = Ink.Legend)
                         }
                         Key(stringResource(R.string.l_add), onClick = {
-                            val span = if (k == WidgetKind.Weather || k == WidgetKind.Battery || k == WidgetKind.Boox) 2 else 1
+                            val span = if (k == WidgetKind.Boox) 2 else 1
                             model.setWidgets(model.widgets.value + WidgetSpec(WidgetStore.newId(), k, span))
                             model.overlay.value = Overlay.Edit
                         })
@@ -1099,7 +1186,7 @@ private fun ProviderRow(p: android.appwidget.AppWidgetProviderInfo, onAdd: () ->
 }
 
 @Composable
-private fun Stepper(label: String, value: Int, range: IntRange, step: Int = 1, onChange: (Int) -> Unit) {
+internal fun Stepper(label: String, value: Int, range: IntRange, step: Int = 1, onChange: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Key("−", onClick = { onChange((value - step).coerceIn(range)) }, enabled = value > range.first)

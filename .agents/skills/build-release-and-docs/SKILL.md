@@ -23,6 +23,11 @@ description: How to build, lint, version, sign, release and document BooxUltimat
 - **Renaming a resource folder needs `--rerun-tasks`.** After `git mv hub/src/main/res/mipmap-anydpi-v26 mipmap-anydpi`, a plain `:hub:clean :hub:assembleDebug` failed twice with `AAPT: error: resource mipmap/ic_launcher not found`, and `--rerun-tasks` then built it: the incremental resource merger and the build cache keep the old folder's entries. If a resource suddenly "doesn't exist" after a move, that is the reason, not the qualifier.
 - **The hub's instrumented test** (`hub/src/androidTest/.../SleepOverlayTest.kt`) renders the sleep plates at panel size on a device or emulator (`.\gradlew.bat :hub:connectedDebugAndroidTest`) and drops PNGs in the app's external files. `connectedAndroidTest` uninstalls the app afterwards, so to keep those files, install both APKs by hand and run `adb shell am instrument -w -e class app.booxultimatum.core.sleep.SleepOverlayTest#writePlatePreviews app.booxultimatum.test/androidx.test.runner.AndroidJUnitRunner`, then `adb pull /sdcard/Android/data/app.booxultimatum/files/plates`. The Sleep page itself is hidden on the emulator (the module is `booxOnly` and the profile isn't Boox), which is why the render test exists.
 
+### Checking a local home build
+
+- The hub packages files from `knowledge/`. If testing changes the evidence log or device matrix, assemble the signed APK again after the final edits. Compare the installed base APK’s SHA-256 with the file that will be handed over. A new Git revision also changes the embedded version-control information, even with identical code.
+- When the computer is busy, use `--max-workers=2 --no-parallel` and limit tasks to the module under test. On the 16 GB Windows host in December 2026, release shrinking, lint and an AVD together left about 200 MB free and the virtual system UI stalled. Keep them apart.
+
 ## Building with several agents at once (2026-10-09)
 
 One checkout can't take parallel Gradle builds, so the Battery revision used one git worktree per agent (`git worktree add E:\bu-wt\<id> -b bat-<id> <integration branch>`, outside the repository path with its spaces) and one machine-wide lock, `tools\dev\gradle-locked.ps1 <tasks> *> build.log`, which every agent builds through (a named mutex, 40 minutes' wait, JDK 21 set for it). The method that worked:
